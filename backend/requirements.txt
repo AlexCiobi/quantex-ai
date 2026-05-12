@@ -1,0 +1,43 @@
+# Web Framework
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+websockets>=14.1
+python-multipart>=0.0.9
+
+# Data
+pandas>=2.2.2
+numpy>=1.26.4
+tvdatafeed-enhanced
+yfinance>=0.2.40
+
+# Database
+asyncpg>=0.29.0
+sqlalchemy[asyncio]>=2.0.30
+alembic>=1.13.1
+psycopg2-binary>=2.9.9
+
+# AI
+anthropic>=0.28.0
+
+# Broker
+ib_insync>=0.9.86
+# MetaTrader5>=5.0.45  # Windows-only, excluded for cloud deployment
+
+# HTTP / Async
+httpx>=0.27.0
+aiohttp>=3.9.5
+
+# News
+finnhub-python>=2.4.20
+
+# Utilities
+python-dotenv>=1.0.1
+pydantic>=2.7.1
+pydantic-settings>=2.2.1
+pytz>=2024.1
+python-dateutil>=2.9.0
+
+# Testing
+pytest>=8.2.0
+pytest-asyncio>=0.23.6
+pytest-cov>=5.0.0

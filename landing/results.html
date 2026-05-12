@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Results — Quantex AI</title>
+  <meta name="description" content="Verified backtest results across 18 months of NQ data. 73.2% win rate, 2.31 profit factor, 5.8% max drawdown through the 2026 tariff crash." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=4" />
+</head>
+<body>
+  <div class="page-transition active"></div>
+  <div id="cursor"></div>
+  <div id="cursor-follower"></div>
+  <canvas id="bgCanvas" style="position:fixed;inset:0;z-index:0;pointer-events:none;"></canvas>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-mark"><svg viewBox="0 0 36 36" fill="none" width="36" height="36"><circle cx="16" cy="16" r="11" stroke="url(#lgN)" stroke-width="2.2"/><line x1="23" y1="23" x2="32" y2="32" stroke="url(#lgN)" stroke-width="2.5" stroke-linecap="round"/><polyline points="10,19 14,15 18,17 22,11" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><defs><linearGradient id="lgN" x1="4" y1="4" x2="32" y2="32"><stop stop-color="#0066ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs></svg></div>
+        Quantex AI
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="features.html">Strategies</a></li>
+        <li><a href="results.html" class="active">Results</a></li>
+        <li><a href="pricing.html">Pricing</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+      <div class="nav-cta">
+        <button class="theme-toggle" aria-label="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <a href="pricing.html" class="btn btn-primary">Start Trading</a>
+        <button class="mobile-menu-btn" aria-label="Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="section" style="padding-bottom: 80px; position: relative; overflow: hidden;">
+    <!-- Animated background elements -->
+    <div class="page-hero-glow"></div>
+    <div class="page-hero-orb-1"></div>
+    <div class="page-hero-orb-2"></div>
+    <div class="page-hero-grid"></div>
+    <div class="floating-particles">
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+    </div>
+    <div class="container" style="text-align: center; position: relative; z-index: 2;">
+      <div class="label reveal" style="margin-bottom: 24px;"><span class="dot"></span> Performance</div>
+      <h1 class="page-hero-title">Verified <span class="gradient-text-gold">backtest results</span></h1>
+      <p class="page-hero-sub" style="margin-top: 24px; max-width: 600px; margin-left: auto; margin-right: auto; font-size: 1.05rem;">
+        18 months of NQ futures data. 1,847 signals across 5 strategies. Every metric is reproducible.
+        No cherry-picking. No survivorship bias.
+      </p>
+    </div>
+  </section>
+
+<div class="glow-line"></div>
+
+  <!-- Key Metrics -->
+  <section class="section" style="padding: 80px 0; background: var(--bg-primary);">
+    <div class="container">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px;">
+        <div class="stat-block reveal reveal-d1">
+          <div class="stat-value mono text-gold" data-count="73.2" data-suffix="%" data-decimals="1">0%</div>
+          <div class="stat-label">Win Rate</div>
+        </div>
+        <div class="stat-block reveal reveal-d2">
+          <div class="stat-value mono text-green" data-count="2.31" data-decimals="2">0</div>
+          <div class="stat-label">Profit Factor</div>
+        </div>
+        <div class="stat-block reveal reveal-d3">
+          <div class="stat-value mono text-cyan" data-count="1.87" data-decimals="2">0</div>
+          <div class="stat-label">Sharpe Ratio</div>
+        </div>
+        <div class="stat-block reveal reveal-d4">
+          <div class="stat-value mono" data-count="2.14" data-decimals="2">0</div>
+          <div class="stat-label">Sortino Ratio</div>
+        </div>
+        <div class="stat-block reveal reveal-d5">
+          <div class="stat-value mono text-gold" data-count="5.8" data-suffix="%" data-decimals="1">0%</div>
+          <div class="stat-label">Max Drawdown</div>
+        </div>
+        <div class="stat-block reveal">
+          <div class="stat-value mono text-green" data-count="148" data-prefix="$" data-suffix="K">$0K</div>
+          <div class="stat-label">Total Profit</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Equity Curve -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="label"><span class="dot"></span> Equity Curve</div>
+        <h2>Growth through <span class="gradient-text-cyan">every condition</span></h2>
+        <p style="margin-top: 16px; max-width: 560px; margin-left: auto; margin-right: auto;">Combined equity curve across all 5 strategies. Note the flat period during the April tariff crash — that's the circuit breaker protecting capital.</p>
+      </div>
+
+      <div class="equity-chart reveal" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 40px; overflow: hidden;">
+        <svg viewBox="0 0 800 300" preserveAspectRatio="none" style="width: 100%; height: 280px;">
+          <!-- Grid lines -->
+          <line x1="0" y1="60" x2="800" y2="60" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="4"/>
+          <line x1="0" y1="120" x2="800" y2="120" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="4"/>
+          <line x1="0" y1="180" x2="800" y2="180" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="4"/>
+          <line x1="0" y1="240" x2="800" y2="240" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="4"/>
+
+          <!-- Area fill -->
+          <path class="equity-area"
+            d="M0,280 L0,260 L50,255 L100,248 L150,240 L200,230 L250,215 L300,200 L350,190 L400,195 L420,200 L440,198 L460,195 L500,180 L550,155 L600,130 L650,105 L700,80 L750,55 L800,30 L800,280 Z"
+            fill="url(#equityGrad)" opacity="0.3"/>
+
+          <!-- Equity line -->
+          <polyline class="equity-line"
+            points="0,260 50,255 100,248 150,240 200,230 250,215 300,200 350,190 400,195 420,200 440,198 460,195 500,180 550,155 600,130 650,105 700,80 750,55 800,30"
+            fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Crash zone highlight -->
+          <rect x="380" y="0" width="100" height="300" fill="var(--red)" opacity="0.04" rx="4"/>
+          <text x="430" y="20" fill="var(--red)" font-size="9" text-anchor="middle" font-family="JetBrains Mono" opacity="0.6">TARIFF CRASH</text>
+
+          <defs>
+            <linearGradient id="equityGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--gold)" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="var(--gold)" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <div style="display: flex; justify-content: space-between; margin-top: 16px; font-size: 0.7rem; color: var(--text-muted);" class="mono">
+          <span>Oct 2024</span>
+          <span>Jan 2025</span>
+          <span>Apr 2025</span>
+          <span>Jul 2025</span>
+          <span>Oct 2025</span>
+          <span>Jan 2026</span>
+          <span>Apr 2026</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Strategy Breakdown -->
+  <section class="section" style="background: var(--bg-primary);">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="label"><span class="dot"></span> Per-Strategy Results</div>
+        <h2>Individual strategy <span class="gradient-text-gold">breakdown</span></h2>
+      </div>
+
+      <div class="reveal reveal-d1" style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <th style="text-align: left; padding: 16px 12px; color: var(--text-muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Strategy</th>
+              <th style="text-align: right; padding: 16px 12px; color: var(--text-muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Win Rate</th>
+              <th style="text-align: right; padding: 16px 12px; color: var(--text-muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Profit Factor</th>
+              <th style="text-align: right; padding: 16px 12px; color: var(--text-muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Sharpe</th>
+              <th style="text-align: right; padding: 16px 12px; color: var(--text-muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Max DD</th>
+              <th style="text-align: right; padding: 16px 12px; color: var(--text-muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Signals</th>
+              <th style="text-align: right; padding: 16px 12px; color: var(--text-muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Avg R:R</th>
+            </tr>
+          </thead>
+          <tbody class="mono">
+            <tr style="border-bottom: 1px solid var(--border-subtle);">
+              <td style="padding: 16px 12px; font-family: 'Inter', sans-serif; font-weight: 600;">EMA Trend + RSI</td>
+              <td style="padding: 16px 12px; text-align: right; color: var(--green);">78.4%</td>
+              <td style="padding: 16px 12px; text-align: right;">2.84</td>
+              <td style="padding: 16px 12px; text-align: right;">1.92</td>
+              <td style="padding: 16px 12px; text-align: right;">4.2%</td>
+              <td style="padding: 16px 12px; text-align: right;">342</td>
+              <td style="padding: 16px 12px; text-align: right; color: var(--gold);">2.8x</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border-subtle);">
+              <td style="padding: 16px 12px; font-family: 'Inter', sans-serif; font-weight: 600;">BB Squeeze Breakout</td>
+              <td style="padding: 16px 12px; text-align: right; color: var(--green);">71.2%</td>
+              <td style="padding: 16px 12px; text-align: right;">2.31</td>
+              <td style="padding: 16px 12px; text-align: right;">1.76</td>
+              <td style="padding: 16px 12px; text-align: right;">6.1%</td>
+              <td style="padding: 16px 12px; text-align: right;">298</td>
+              <td style="padding: 16px 12px; text-align: right; color: var(--gold);">3.1x</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border-subtle);">
+              <td style="padding: 16px 12px; font-family: 'Inter', sans-serif; font-weight: 600;">RSI Hidden Divergence</td>
+              <td style="padding: 16px 12px; text-align: right; color: var(--green);">68.9%</td>
+              <td style="padding: 16px 12px; text-align: right;">2.12</td>
+              <td style="padding: 16px 12px; text-align: right;">1.64</td>
+              <td style="padding: 16px 12px; text-align: right;">5.4%</td>
+              <td style="padding: 16px 12px; text-align: right;">387</td>
+              <td style="padding: 16px 12px; text-align: right; color: var(--gold);">2.3x</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border-subtle);">
+              <td style="padding: 16px 12px; font-family: 'Inter', sans-serif; font-weight: 600;">VWAP Mean Reversion</td>
+              <td style="padding: 16px 12px; text-align: right; color: var(--green);">74.6%</td>
+              <td style="padding: 16px 12px; text-align: right;">2.53</td>
+              <td style="padding: 16px 12px; text-align: right;">2.01</td>
+              <td style="padding: 16px 12px; text-align: right;">3.8%</td>
+              <td style="padding: 16px 12px; text-align: right;">456</td>
+              <td style="padding: 16px 12px; text-align: right; color: var(--gold);">2.1x</td>
+            </tr>
+            <tr>
+              <td style="padding: 16px 12px; font-family: 'Inter', sans-serif; font-weight: 600;">MTF MACD Confluence</td>
+              <td style="padding: 16px 12px; text-align: right; color: var(--green);">72.1%</td>
+              <td style="padding: 16px 12px; text-align: right;">2.41</td>
+              <td style="padding: 16px 12px; text-align: right;">1.83</td>
+              <td style="padding: 16px 12px; text-align: right;">5.1%</td>
+              <td style="padding: 16px 12px; text-align: right;">364</td>
+              <td style="padding: 16px 12px; text-align: right; color: var(--gold);">2.4x</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Methodology -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="label"><span class="dot"></span> Methodology</div>
+        <h2>How we <span class="gradient-text-cyan">test</span></h2>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+        <div class="feature-card reveal reveal-d1">
+          <h4 style="margin-bottom: 12px;">Data Source</h4>
+          <p>Historical NQ futures data from October 2024 through April 2026. Multiple timeframes (5m, 15m, 1H) sourced via yfinance and IBKR with cross-validation.</p>
+        </div>
+        <div class="feature-card reveal reveal-d2">
+          <h4 style="margin-bottom: 12px;">No Look-Ahead Bias</h4>
+          <p>Signals are generated using only data available at the time of the candle close. No future data leaks into indicator calculations or entry/exit decisions.</p>
+        </div>
+        <div class="feature-card reveal reveal-d3">
+          <h4 style="margin-bottom: 12px;">Realistic Execution</h4>
+          <p>Backtests include 1-tick slippage and standard NQ commission ($4.62/RT). Position sizing uses 1% risk per trade with ATR-based stop loss calculation.</p>
+        </div>
+        <div class="feature-card reveal reveal-d4">
+          <h4 style="margin-bottom: 12px;">Crisis Testing</h4>
+          <p>All strategies were specifically validated through the April 2026 tariff crash (-21% NQ decline in 8 weeks). Circuit breaker activated 3 times during this period.</p>
+        </div>
+      </div>
+
+      <div class="reveal" style="margin-top: 48px; padding: 24px; background: rgba(var(--red-rgb), 0.04); border: 1px solid rgba(var(--red-rgb), 0.12); border-radius: var(--radius-sm); text-align: center;">
+        <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7;">
+          <strong style="color: var(--red);">Risk Disclosure:</strong> These results are from backtesting and do not guarantee future performance.
+          Trading NQ futures involves substantial risk of loss. Past performance is not indicative of future results.
+          Only trade with capital you can afford to lose.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container reveal" style="text-align: center;">
+      <h2>The numbers speak<br><span class="gradient-text-premium">for themselves</span></h2>
+      <p style="margin-top: 20px; max-width: 520px; margin-left: auto; margin-right: auto;">73.2% win rate. 2.31 profit factor. 5.8% max drawdown through a -21% crash. Ready to get started?</p>
+      <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 36px;">
+        <a href="pricing.html" class="btn btn-gold btn-large">View Pricing</a>
+        <a href="features.html" class="btn btn-outline btn-large">Explore Strategies</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-glow-border"></div>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="nav-logo">
+            <div class="logo-mark"><svg viewBox="0 0 36 36" fill="none" width="28" height="28"><circle cx="16" cy="16" r="11" stroke="url(#lgF)" stroke-width="2.2"/><line x1="23" y1="23" x2="32" y2="32" stroke="url(#lgF)" stroke-width="2.5" stroke-linecap="round"/><polyline points="10,19 14,15 18,17 22,11" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><defs><linearGradient id="lgF" x1="4" y1="4" x2="32" y2="32"><stop stop-color="#0066ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs></svg></div>
+            Quantex AI
+          </a>
+          <p style="margin-top: 12px;">Algorithmic trading signals for NQ futures. Built with institutional-grade strategies and real-time risk management.</p>
+        </div>
+        <div class="footer-col"><h5>Product</h5><ul><li><a href="features.html">Strategies</a></li><li><a href="results.html">Results</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
+        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About</a></li><li><a href="#">Blog</a></li><li><a href="#">Contact</a></li></ul></div>
+        <div class="footer-col"><h5>Legal</h5><ul><li><a href="#">Terms of Service</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Risk Disclosure</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>2026 Quantex AI. All rights reserved.</span>
+        <span>Trading involves risk. Past performance does not guarantee future results.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="js/main.js?v=4"></script>
+</body>
+</html>

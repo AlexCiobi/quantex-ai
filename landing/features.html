@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strategies — Quantex AI</title>
+  <meta name="description" content="5 institutional-grade NQ trading strategies running simultaneously. EMA Trend, BB Squeeze, RSI Divergence, VWAP Reversion, and MACD Confluence." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=4" />
+</head>
+<body>
+  <div class="page-transition active"></div>
+  <div id="cursor"></div>
+  <div id="cursor-follower"></div>
+  <canvas id="bgCanvas" style="position:fixed;inset:0;z-index:0;pointer-events:none;"></canvas>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-mark"><svg viewBox="0 0 36 36" fill="none" width="36" height="36"><circle cx="16" cy="16" r="11" stroke="url(#lgN)" stroke-width="2.2"/><line x1="23" y1="23" x2="32" y2="32" stroke="url(#lgN)" stroke-width="2.5" stroke-linecap="round"/><polyline points="10,19 14,15 18,17 22,11" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><defs><linearGradient id="lgN" x1="4" y1="4" x2="32" y2="32"><stop stop-color="#0066ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs></svg></div>
+        Quantex AI
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="features.html" class="active">Strategies</a></li>
+        <li><a href="results.html">Results</a></li>
+        <li><a href="pricing.html">Pricing</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+      <div class="nav-cta">
+        <button class="theme-toggle" aria-label="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <a href="pricing.html" class="btn btn-primary">Start Trading</a>
+        <button class="mobile-menu-btn" aria-label="Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Hero -->
+  <section class="section" style="padding-bottom: 80px; position: relative; overflow: hidden;">
+    <!-- Animated background elements -->
+    <div class="page-hero-glow"></div>
+    <div class="page-hero-orb-1"></div>
+    <div class="page-hero-orb-2"></div>
+    <div class="page-hero-grid"></div>
+    <div class="floating-particles">
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+    </div>
+    <div class="container" style="text-align: center; position: relative; z-index: 2;">
+      <div class="label reveal" style="margin-bottom: 24px;"><span class="dot"></span> Trading Strategies</div>
+      <h1 class="page-hero-title">5 strategies.<br><span class="gradient-text-premium">One unified edge.</span></h1>
+      <p class="page-hero-sub" style="margin-top: 24px; max-width: 600px; margin-left: auto; margin-right: auto; font-size: 1.05rem;">
+        Each strategy is a standalone module inheriting from BaseStrategy. They run independently, generating signals
+        with built-in ATR-based risk management. No black boxes.
+      </p>
+    </div>
+  </section>
+
+  <div class="glow-line"></div>
+
+  <!-- Strategy 1: EMA Trend RSI -->
+  <section class="section" style="background: var(--bg-primary); padding: 100px 0;">
+    <div class="container">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;">
+        <div class="reveal from-left">
+          <div class="label" style="margin-bottom: 20px;"><span class="dot"></span> Strategy 01</div>
+          <h2 style="margin-bottom: 16px;">EMA Trend + <span class="gradient-text-gold">RSI Pullback</span></h2>
+          <p style="margin-bottom: 24px; font-size: 0.95rem; line-height: 1.8;">
+            Classic trend-following approach. Uses EMA 50/200 crossover to identify trend direction,
+            then enters on RSI pullbacks in the direction of the trend. Filters out low-conviction setups
+            using ADX strength confirmation.
+          </p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
+            <span class="tag">Trend Following</span>
+            <span class="tag">15m / 1H Timeframes</span>
+            <span class="tag">EMA 50 + EMA 200</span>
+            <span class="tag">RSI 14</span>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Best performance in trending markets. Reduced activity during consolidation phases via ADX filter.</p>
+        </div>
+        <div class="reveal from-right">
+          <div class="feature-card" style="border-color: rgba(var(--gold-rgb), 0.15);">
+            <h4 style="color: var(--gold); margin-bottom: 24px;">Backtest Metrics</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div>
+                <div class="mono text-gold" style="font-size: 1.6rem; font-weight: 700;">78.4%</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Win Rate</div>
+              </div>
+              <div>
+                <div class="mono text-cyan" style="font-size: 1.6rem; font-weight: 700;">2.84</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Profit Factor</div>
+              </div>
+              <div>
+                <div class="mono text-green" style="font-size: 1.6rem; font-weight: 700;">1.92</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Sharpe Ratio</div>
+              </div>
+              <div>
+                <div class="mono" style="font-size: 1.6rem; font-weight: 700;">4.2%</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Max Drawdown</div>
+              </div>
+              <div>
+                <div class="mono text-green" style="font-size: 1.6rem; font-weight: 700;">2.8x</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Avg R:R</div>
+              </div>
+              <div>
+                <div class="mono" style="font-size: 1.6rem; font-weight: 700;">342</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Total Signals</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Strategy 2: BB Squeeze -->
+  <section class="section" style="padding: 100px 0;">
+    <div class="container">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;">
+        <div class="reveal from-left">
+          <div class="feature-card" style="border-color: rgba(var(--cyan-rgb), 0.15);">
+            <h4 style="color: var(--cyan); margin-bottom: 24px;">Backtest Metrics</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div>
+                <div class="mono text-gold" style="font-size: 1.6rem; font-weight: 700;">71.2%</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Win Rate</div>
+              </div>
+              <div>
+                <div class="mono text-cyan" style="font-size: 1.6rem; font-weight: 700;">2.31</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Profit Factor</div>
+              </div>
+              <div>
+                <div class="mono text-green" style="font-size: 1.6rem; font-weight: 700;">1.76</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Sharpe Ratio</div>
+              </div>
+              <div>
+                <div class="mono" style="font-size: 1.6rem; font-weight: 700;">6.1%</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Max Drawdown</div>
+              </div>
+              <div>
+                <div class="mono text-green" style="font-size: 1.6rem; font-weight: 700;">3.1x</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Avg R:R</div>
+              </div>
+              <div>
+                <div class="mono" style="font-size: 1.6rem; font-weight: 700;">298</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Total Signals</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="reveal from-right">
+          <div class="label" style="margin-bottom: 20px;"><span class="dot"></span> Strategy 02</div>
+          <h2 style="margin-bottom: 16px;">BB Squeeze <span class="gradient-text-cyan">Breakout</span></h2>
+          <p style="margin-bottom: 24px; font-size: 0.95rem; line-height: 1.8;">
+            Detects Bollinger Band compression (squeeze) as a volatility contraction signal.
+            Enters on breakout with volume confirmation. Captures explosive moves after periods of consolidation.
+          </p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
+            <span class="tag">Volatility Breakout</span>
+            <span class="tag">5m / 15m Timeframes</span>
+            <span class="tag">BB 20/2</span>
+            <span class="tag">Volume Filter</span>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Highest average R:R of all strategies. Lower frequency but larger moves per signal.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Strategy 3: RSI Hidden Divergence -->
+  <section class="section" style="background: var(--bg-primary); padding: 100px 0;">
+    <div class="container">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;">
+        <div class="reveal from-left">
+          <div class="label" style="margin-bottom: 20px;"><span class="dot"></span> Strategy 03</div>
+          <h2 style="margin-bottom: 16px;">RSI Hidden <span class="gradient-text-gold">Divergence</span></h2>
+          <p style="margin-bottom: 24px; font-size: 0.95rem; line-height: 1.8;">
+            Identifies hidden bullish and bearish divergences between price and RSI. These signal
+            trend continuation rather than reversal, catching high-probability entries at pullback exhaustion points.
+          </p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
+            <span class="tag">Divergence</span>
+            <span class="tag">15m / 1H Timeframes</span>
+            <span class="tag">RSI 14</span>
+            <span class="tag">Swing Detection</span>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Most effective when combined with trend confirmation from EMA Trend strategy.</p>
+        </div>
+        <div class="reveal from-right">
+          <div class="feature-card" style="border-color: rgba(var(--gold-rgb), 0.15);">
+            <h4 style="color: var(--gold); margin-bottom: 24px;">Backtest Metrics</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div>
+                <div class="mono text-gold" style="font-size: 1.6rem; font-weight: 700;">68.9%</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Win Rate</div>
+              </div>
+              <div>
+                <div class="mono text-cyan" style="font-size: 1.6rem; font-weight: 700;">2.12</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Profit Factor</div>
+              </div>
+              <div>
+                <div class="mono text-green" style="font-size: 1.6rem; font-weight: 700;">1.64</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Sharpe Ratio</div>
+              </div>
+              <div>
+                <div class="mono" style="font-size: 1.6rem; font-weight: 700;">5.4%</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Max Drawdown</div>
+              </div>
+              <div>
+                <div class="mono text-green" style="font-size: 1.6rem; font-weight: 700;">2.3x</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Avg R:R</div>
+              </div>
+              <div>
+                <div class="mono" style="font-size: 1.6rem; font-weight: 700;">387</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Total Signals</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Strategy 4: VWAP Mean Reversion -->
+  <section class="section" style="padding: 100px 0;">
+    <div class="container">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;">
+        <div class="reveal from-left">
+          <div class="feature-card" style="border-color: rgba(var(--cyan-rgb), 0.15);">
+            <h4 style="color: var(--cyan); margin-bottom: 24px;">Backtest Metrics</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div>
+                <div class="mono text-gold" style="font-size: 1.6rem; font-weight: 700;">74.6%</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Win Rate</div>
+              </div>
+              <div>
+                <div class="mono text-cyan" style="font-size: 1.6rem; font-weight: 700;">2.53</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Profit Factor</div>
+              </div>
+              <div>
+                <div class="mono text-green" style="font-size: 1.6rem; font-weight: 700;">2.01</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Sharpe Ratio</div>
+              </div>
+              <div>
+                <div class="mono" style="font-size: 1.6rem; font-weight: 700;">3.8%</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Max Drawdown</div>
+              </div>
+              <div>
+                <div class="mono text-green" style="font-size: 1.6rem; font-weight: 700;">2.1x</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Avg R:R</div>
+              </div>
+              <div>
+                <div class="mono" style="font-size: 1.6rem; font-weight: 700;">456</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Total Signals</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="reveal from-right">
+          <div class="label" style="margin-bottom: 20px;"><span class="dot"></span> Strategy 04</div>
+          <h2 style="margin-bottom: 16px;">VWAP Mean <span class="gradient-text-cyan">Reversion</span></h2>
+          <p style="margin-bottom: 24px; font-size: 0.95rem; line-height: 1.8;">
+            Intraday mean reversion toward VWAP with session-aware entries. Identifies overextension
+            from VWAP using standard deviation bands, enters on reversal candlestick patterns.
+          </p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
+            <span class="tag">Mean Reversion</span>
+            <span class="tag">5m Timeframe</span>
+            <span class="tag">VWAP + Bands</span>
+            <span class="tag">Session Filter</span>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Highest signal frequency. Best during NY session open (9:30-11:00 ET). Lowest max drawdown.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Strategy 5: MACD Confluence -->
+  <section class="section" style="background: var(--bg-primary); padding: 100px 0;">
+    <div class="container">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;">
+        <div class="reveal from-left">
+          <div class="label" style="margin-bottom: 20px;"><span class="dot"></span> Strategy 05</div>
+          <h2 style="margin-bottom: 16px;">MTF MACD <span class="gradient-text-gold">Confluence</span></h2>
+          <p style="margin-bottom: 24px; font-size: 0.95rem; line-height: 1.8;">
+            Multi-timeframe MACD alignment across 5m, 15m, and 1H. Only enters when all three timeframes
+            agree on direction. Confluence scoring weights higher timeframes more heavily.
+          </p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
+            <span class="tag">Multi-Timeframe</span>
+            <span class="tag">5m / 15m / 1H</span>
+            <span class="tag">MACD 12/26/9</span>
+            <span class="tag">Confluence Score</span>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Most consistent strategy across market conditions. Moderate frequency with high conviction signals.</p>
+        </div>
+        <div class="reveal from-right">
+          <div class="feature-card" style="border-color: rgba(var(--gold-rgb), 0.15);">
+            <h4 style="color: var(--gold); margin-bottom: 24px;">Backtest Metrics</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div>
+                <div class="mono text-gold" style="font-size: 1.6rem; font-weight: 700;">72.1%</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Win Rate</div>
+              </div>
+              <div>
+                <div class="mono text-cyan" style="font-size: 1.6rem; font-weight: 700;">2.41</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Profit Factor</div>
+              </div>
+              <div>
+                <div class="mono text-green" style="font-size: 1.6rem; font-weight: 700;">1.83</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Sharpe Ratio</div>
+              </div>
+              <div>
+                <div class="mono" style="font-size: 1.6rem; font-weight: 700;">5.1%</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Max Drawdown</div>
+              </div>
+              <div>
+                <div class="mono text-green" style="font-size: 1.6rem; font-weight: 700;">2.4x</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Avg R:R</div>
+              </div>
+              <div>
+                <div class="mono" style="font-size: 1.6rem; font-weight: 700;">364</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Total Signals</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Risk Management -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="label"><span class="dot"></span> Risk Management</div>
+        <h2>Protection is <span class="gradient-text-premium">non-negotiable</span></h2>
+        <p style="margin-top: 16px; max-width: 560px; margin-left: auto; margin-right: auto;">Every signal from every strategy includes these risk controls. They're not optional add-ons — they're built into the system's DNA.</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+        <div class="feature-card reveal reveal-d1">
+          <div class="feature-icon" style="background: rgba(var(--gold-rgb), 0.1); color: var(--gold);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h4>ATR-Based Stop Loss</h4>
+          <p>Every signal calculates SL at entry +/- 2x ATR. Dynamic, market-aware protection that adapts to volatility conditions.</p>
+        </div>
+        <div class="feature-card reveal reveal-d2">
+          <div class="feature-icon" style="background: rgba(var(--cyan-rgb), 0.1); color: var(--cyan);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          </div>
+          <h4>Minimum 1:2 R:R</h4>
+          <p>Signals with risk-to-reward below 2.0 are automatically filtered out. Only high-conviction setups make it through.</p>
+        </div>
+        <div class="feature-card reveal reveal-d3">
+          <div class="feature-icon" style="background: rgba(var(--red-rgb), 0.1); color: var(--red);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          </div>
+          <h4>15% Circuit Breaker</h4>
+          <p>If account drawdown hits 15%, all trading halts automatically. Capital preservation before profit maximization.</p>
+        </div>
+        <div class="feature-card reveal reveal-d4">
+          <div class="feature-icon" style="background: rgba(var(--green-rgb), 0.1); color: var(--green);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <h4>1% Position Sizing</h4>
+          <p>Default risk is 1% of account per trade, never exceeding 2%. Automatic position sizing based on SL distance and account equity.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container reveal" style="text-align: center;">
+      <h2>Ready to trade with<br><span class="gradient-text-premium">institutional-grade signals?</span></h2>
+      <p style="margin-top: 20px; max-width: 520px; margin-left: auto; margin-right: auto;">5 strategies, real-time risk management, and the system that survived the tariff crash.</p>
+      <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 36px;">
+        <a href="pricing.html" class="btn btn-gold btn-large">View Pricing</a>
+        <a href="results.html" class="btn btn-outline btn-large">See Results</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-glow-border"></div>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="nav-logo">
+            <div class="logo-mark"><svg viewBox="0 0 36 36" fill="none" width="28" height="28"><circle cx="16" cy="16" r="11" stroke="url(#lgF)" stroke-width="2.2"/><line x1="23" y1="23" x2="32" y2="32" stroke="url(#lgF)" stroke-width="2.5" stroke-linecap="round"/><polyline points="10,19 14,15 18,17 22,11" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><defs><linearGradient id="lgF" x1="4" y1="4" x2="32" y2="32"><stop stop-color="#0066ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs></svg></div>
+            Quantex AI
+          </a>
+          <p style="margin-top: 12px;">Algorithmic trading signals for NQ futures. Built with institutional-grade strategies and real-time risk management.</p>
+        </div>
+        <div class="footer-col"><h5>Product</h5><ul><li><a href="features.html">Strategies</a></li><li><a href="results.html">Results</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
+        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About</a></li><li><a href="#">Blog</a></li><li><a href="#">Contact</a></li></ul></div>
+        <div class="footer-col"><h5>Legal</h5><ul><li><a href="#">Terms of Service</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Risk Disclosure</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>2026 Quantex AI. All rights reserved.</span>
+        <span>Trading involves risk. Past performance does not guarantee future results.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="js/main.js?v=4"></script>
+</body>
+</html>

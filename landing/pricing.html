@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pricing — Quantex AI</title>
+  <meta name="description" content="Quantex AI pricing plans. Starter $97/mo, Pro $197/mo, Institutional $497/mo. All plans include risk management and real-time signals." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=4" />
+</head>
+<body>
+  <div class="page-transition active"></div>
+  <div id="cursor"></div>
+  <div id="cursor-follower"></div>
+  <canvas id="bgCanvas" style="position:fixed;inset:0;z-index:0;pointer-events:none;"></canvas>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-mark"><svg viewBox="0 0 36 36" fill="none" width="36" height="36"><circle cx="16" cy="16" r="11" stroke="url(#lgN)" stroke-width="2.2"/><line x1="23" y1="23" x2="32" y2="32" stroke="url(#lgN)" stroke-width="2.5" stroke-linecap="round"/><polyline points="10,19 14,15 18,17 22,11" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><defs><linearGradient id="lgN" x1="4" y1="4" x2="32" y2="32"><stop stop-color="#0066ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs></svg></div>
+        Quantex AI
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="features.html">Strategies</a></li>
+        <li><a href="results.html">Results</a></li>
+        <li><a href="pricing.html" class="active">Pricing</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+      <div class="nav-cta">
+        <button class="theme-toggle" aria-label="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <a href="pricing.html" class="btn btn-primary">Start Trading</a>
+        <button class="mobile-menu-btn" aria-label="Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="section" style="padding-bottom: 60px; position: relative; overflow: hidden;">
+    <!-- Animated background elements -->
+    <div class="page-hero-glow"></div>
+    <div class="page-hero-orb-1"></div>
+    <div class="page-hero-orb-2"></div>
+    <div class="page-hero-grid"></div>
+    <div class="floating-particles">
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+      <div class="floating-particle"></div>
+    </div>
+    <div class="container" style="text-align: center; position: relative; z-index: 2;">
+      <div class="label reveal" style="margin-bottom: 24px;"><span class="dot"></span> Pricing</div>
+      <h1 class="page-hero-title">Simple, <span class="gradient-text-gold">transparent</span> pricing</h1>
+      <p class="page-hero-sub" style="margin-top: 24px; max-width: 520px; margin-left: auto; margin-right: auto; font-size: 1.05rem;">
+        No hidden fees. No long-term contracts. Cancel anytime. Every plan includes risk management and real-time signals.
+      </p>
+
+      <!-- Billing Toggle -->
+      <div class="billing-toggle reveal reveal-d3" style="display: inline-flex; gap: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-full); padding: 4px; margin-top: 36px;">
+        <button data-billing="monthly" class="active" style="padding: 10px 24px; border-radius: var(--radius-full); border: none; background: transparent; color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s;">Monthly</button>
+        <button data-billing="annual" style="padding: 10px 24px; border-radius: var(--radius-full); border: none; background: transparent; color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+          Annual <span class="text-green" style="font-size: 0.75rem; margin-left: 4px;">Save 20%</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Cards -->
+  <section class="section" style="padding-top: 40px;">
+    <div class="container">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; max-width: 1080px; margin: 0 auto;">
+
+        <!-- Starter -->
+        <div class="pricing-card reveal reveal-d1">
+          <div style="margin-bottom: 24px;">
+            <h4 style="margin-bottom: 8px;">Starter</h4>
+            <p style="font-size: 0.85rem;">Perfect for traders getting started with algorithmic signals.</p>
+          </div>
+          <div style="margin-bottom: 24px;">
+            <span class="mono" style="font-size: 3rem; font-weight: 700; color: var(--text-primary);">$<span data-monthly="97" data-annual="78">97</span></span>
+            <span style="color: var(--text-muted); font-size: 0.85rem;">/month</span>
+          </div>
+          <a href="#" class="btn btn-outline" style="width: 100%; text-align: center; margin-bottom: 28px;">Get Started</a>
+          <ul style="list-style: none; font-size: 0.85rem;">
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-green">&#10003;</span> 2 strategies (EMA Trend + VWAP)
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-green">&#10003;</span> Real-time signal dashboard
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-green">&#10003;</span> ATR-based risk management
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-green">&#10003;</span> Desktop notifications
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-muted); display: flex; align-items: center; gap: 10px;">
+              <span style="opacity: 0.3;">&#10005;</span> IBKR auto-execution
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-muted); display: flex; align-items: center; gap: 10px;">
+              <span style="opacity: 0.3;">&#10005;</span> Custom strategy parameters
+            </li>
+          </ul>
+        </div>
+
+        <!-- Pro (Featured) -->
+        <div class="pricing-card featured reveal reveal-d2">
+          <div style="position: absolute; top: -1px; left: 50%; transform: translateX(-50%); background: var(--gradient-gold); padding: 4px 20px; border-radius: 0 0 var(--radius-xs) var(--radius-xs); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #0A0E1A;">Most Popular</div>
+          <div style="margin-bottom: 24px;">
+            <h4 style="margin-bottom: 8px;">Pro</h4>
+            <p style="font-size: 0.85rem;">Full access to all 5 strategies with auto-execution.</p>
+          </div>
+          <div style="margin-bottom: 24px;">
+            <span class="mono" style="font-size: 3rem; font-weight: 700; color: var(--gold);">$<span data-monthly="197" data-annual="158">197</span></span>
+            <span style="color: var(--text-muted); font-size: 0.85rem;">/month</span>
+          </div>
+          <a href="#" class="btn btn-gold" style="width: 100%; text-align: center; margin-bottom: 28px;">Start Pro Plan</a>
+          <ul style="list-style: none; font-size: 0.85rem;">
+            <li style="padding: 10px 0; border-top: 1px solid rgba(var(--gold-rgb), 0.1); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-gold">&#10003;</span> All 5 strategies
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid rgba(var(--gold-rgb), 0.1); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-gold">&#10003;</span> Real-time signal dashboard
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid rgba(var(--gold-rgb), 0.1); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-gold">&#10003;</span> IBKR paper + live execution
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid rgba(var(--gold-rgb), 0.1); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-gold">&#10003;</span> Auto position sizing
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid rgba(var(--gold-rgb), 0.1); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-gold">&#10003;</span> Circuit breaker protection
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid rgba(var(--gold-rgb), 0.1); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-gold">&#10003;</span> Priority Discord support
+            </li>
+          </ul>
+        </div>
+
+        <!-- Institutional -->
+        <div class="pricing-card reveal reveal-d3">
+          <div style="margin-bottom: 24px;">
+            <h4 style="margin-bottom: 8px;">Institutional</h4>
+            <p style="font-size: 0.85rem;">Custom deployment with dedicated infrastructure and support.</p>
+          </div>
+          <div style="margin-bottom: 24px;">
+            <span class="mono" style="font-size: 3rem; font-weight: 700; color: var(--text-primary);">$<span data-monthly="497" data-annual="398">497</span></span>
+            <span style="color: var(--text-muted); font-size: 0.85rem;">/month</span>
+          </div>
+          <a href="#" class="btn btn-outline" style="width: 100%; text-align: center; margin-bottom: 28px;">Contact Sales</a>
+          <ul style="list-style: none; font-size: 0.85rem;">
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-cyan">&#10003;</span> Everything in Pro
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-cyan">&#10003;</span> Custom strategy parameters
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-cyan">&#10003;</span> Multi-instrument support
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-cyan">&#10003;</span> Dedicated server instance
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-cyan">&#10003;</span> API access
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-cyan">&#10003;</span> 1-on-1 onboarding call
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" style="background: var(--bg-primary);">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="label"><span class="dot"></span> FAQ</div>
+        <h2>Common <span class="gradient-text-cyan">questions</span></h2>
+      </div>
+
+      <div style="max-width: 720px; margin: 0 auto;">
+        <div class="feature-card reveal reveal-d1" style="margin-bottom: 16px;">
+          <h4 style="margin-bottom: 8px;">Do I need an IBKR account?</h4>
+          <p>For auto-execution, yes. But you can use the Starter plan with just the signal dashboard and place trades manually on any broker.</p>
+        </div>
+        <div class="feature-card reveal reveal-d2" style="margin-bottom: 16px;">
+          <h4 style="margin-bottom: 8px;">What markets do you cover?</h4>
+          <p>Currently NQ (Nasdaq 100 E-mini futures) only. The Institutional plan includes multi-instrument support (ES, YM, RTY).</p>
+        </div>
+        <div class="feature-card reveal reveal-d3" style="margin-bottom: 16px;">
+          <h4 style="margin-bottom: 8px;">Can I cancel anytime?</h4>
+          <p>Yes. No contracts, no lock-in. Cancel from your dashboard and you'll retain access until the end of your billing period.</p>
+        </div>
+        <div class="feature-card reveal reveal-d4" style="margin-bottom: 16px;">
+          <h4 style="margin-bottom: 8px;">Are these backtested or live results?</h4>
+          <p>The published metrics are from backtesting across 18 months of historical data. Live tracking began in May 2026. We never claim backtest results are live results.</p>
+        </div>
+        <div class="feature-card reveal reveal-d5">
+          <h4 style="margin-bottom: 8px;">What's the minimum account size?</h4>
+          <p>We recommend a minimum of $25,000 for NQ futures trading. The 1% risk-per-trade sizing works best with accounts above this threshold.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container reveal" style="text-align: center;">
+      <h2>Start trading with<br><span class="gradient-text-premium">institutional-grade signals</span></h2>
+      <p style="margin-top: 20px; max-width: 520px; margin-left: auto; margin-right: auto;">Join today and let AI find the setups while you manage the risk. 14-day money-back guarantee on all plans.</p>
+      <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 36px;">
+        <a href="#" class="btn btn-gold btn-large">Start Pro Plan — $197/mo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-glow-border"></div>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="nav-logo">
+            <div class="logo-mark"><svg viewBox="0 0 36 36" fill="none" width="28" height="28"><circle cx="16" cy="16" r="11" stroke="url(#lgF)" stroke-width="2.2"/><line x1="23" y1="23" x2="32" y2="32" stroke="url(#lgF)" stroke-width="2.5" stroke-linecap="round"/><polyline points="10,19 14,15 18,17 22,11" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><defs><linearGradient id="lgF" x1="4" y1="4" x2="32" y2="32"><stop stop-color="#0066ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs></svg></div>
+            Quantex AI
+          </a>
+          <p style="margin-top: 12px;">Algorithmic trading signals for NQ futures. Built with institutional-grade strategies and real-time risk management.</p>
+        </div>
+        <div class="footer-col"><h5>Product</h5><ul><li><a href="features.html">Strategies</a></li><li><a href="results.html">Results</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
+        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About</a></li><li><a href="#">Blog</a></li><li><a href="#">Contact</a></li></ul></div>
+        <div class="footer-col"><h5>Legal</h5><ul><li><a href="#">Terms of Service</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Risk Disclosure</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>2026 Quantex AI. All rights reserved.</span>
+        <span>Trading involves risk. Past performance does not guarantee future results.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="js/main.js?v=4"></script>
+</body>
+</html>
