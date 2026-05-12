@@ -18,7 +18,13 @@ export default function TopBar() {
   const isUp = (priceChange ?? 0) >= 0
 
   return (
-    <header className="h-[44px] bg-surface border-b border-border flex items-center px-4 gap-3 md:gap-5 shrink-0">
+    <header
+      className="h-[44px] flex items-center px-4 gap-3 md:gap-5 shrink-0"
+      style={{
+        background: 'linear-gradient(180deg, #13151B 0%, #0A0B0E 100%)',
+        borderBottom: '1px solid rgba(255,255,255,0.07)',
+      }}
+    >
       {/* Logo — hidden on mobile (shown in bottom nav context) */}
       <div className="hidden md:flex items-center gap-2.5 mr-1">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="text-accent">
@@ -46,10 +52,10 @@ export default function TopBar() {
 
       {/* Session — hidden on mobile */}
       <div className="hidden md:flex items-center gap-1.5">
-        <div className={clsx(
-          'w-[6px] h-[6px] rounded-full',
-          session === 'NY_OPEN' || session === 'LONDON' ? 'bg-accent live-dot' : 'bg-text-muted',
-        )} />
+        <div
+          className={clsx('w-[6px] h-[6px] rounded-full', session === 'NY_OPEN' || session === 'LONDON' ? 'live-dot' : '')}
+          style={{ backgroundColor: session === 'NY_OPEN' || session === 'LONDON' ? '#00C896' : '#3B82F6' }}
+        />
         <span className="text-[11px] text-text-secondary font-medium">{session}</span>
       </div>
 
@@ -59,10 +65,10 @@ export default function TopBar() {
       {/* IBKR + WS Status — hidden on mobile */}
       <div className="hidden md:flex items-center gap-3">
         <div className="flex items-center gap-1.5">
-          <div className={clsx(
-            'w-[6px] h-[6px] rounded-full',
-            ibkrStatus.connected ? 'bg-bull' : 'bg-bear',
-          )} />
+          <div
+            className="w-[6px] h-[6px] rounded-full"
+            style={{ backgroundColor: ibkrStatus.connected ? '#00C896' : '#3B82F6' }}
+          />
           <span className={clsx(
             'text-[11px] font-medium',
             ibkrStatus.connected ? 'text-text-secondary' : 'text-text-muted',

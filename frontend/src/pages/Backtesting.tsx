@@ -27,6 +27,14 @@ import type { Strategy, BacktestRunSummary, BacktestResult } from '../types'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
+const STRATEGY_DOT_COLOR: Record<string, string> = {
+  SMC: '#00C896',
+  CONTINUATION: '#3B82F6',
+  BREAKOUT: '#F59E0B',
+  SUPPLY_DEMAND: '#A855F7',
+  NEWS: '#F97316',
+}
+
 const MAX_LOOKBACK: Record<string, number> = {
   '1m': 7, '5m': 60, '15m': 60, '1h': 730, '4h': 730, '1D': 3650, '1W': 3650,
 }
@@ -136,6 +144,7 @@ export default function Backtesting() {
   // Strategy to run — exclude 'ALL'
   const strategy: Strategy = (selectedStrategy === 'ALL' ? 'SMC' : selectedStrategy) as Strategy
 
+  const [activePresetDays, setActivePresetDays] = useState<number | null>(null)
   const [runError, setRunError] = useState<string | null>(null)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [historyRuns, setHistoryRuns] = useState<BacktestRunSummary[]>([])
@@ -157,6 +166,7 @@ export default function Backtesting() {
   const setPreset = (days: number) => {
     const capped = Math.min(days, maxDays)
     setForm(f => ({ ...f, date_from: daysAgo(capped), date_to: new Date().toISOString().slice(0, 10) }))
+    setActivePresetDays(days)
   }
 
   // Poll progress
@@ -294,12 +304,15 @@ export default function Backtesting() {
 
         {/* Config panel */}
         <div className="bg-surface rounded-xl border border-border p-4">
-          <div className="flex items-center gap-2 mb-4">
+          <div
+            className="flex items-center gap-2 mb-4 pl-3"
+            style={{ borderLeft: '3px solid #00C896' }}
+          >
             <span
-              className="w-[5px] h-[5px] rounded-full"
-              style={{ backgroundColor: meta.activeColor }}
+              className="w-[5px] h-[5px] rounded-full shrink-0"
+              style={{ backgroundColor: STRATEGY_DOT_COLOR[strategy] ?? '#00C896' }}
             />
-            <div className="text-[11px] font-medium text-text-primary uppercase tracking-[0.1em]">
+            <div className="text-[11px] font-bold text-text-primary uppercase tracking-[0.12em]">
               {meta.label} — Configuration
             </div>
           </div>
@@ -374,7 +387,13 @@ export default function Backtesting() {
                 key={label}
                 onClick={() => setPreset(days)}
                 disabled={days > maxDays}
-                className="text-[11px] px-2.5 py-1 rounded-lg text-text-muted hover:text-text-secondary hover:bg-surface-2 disabled:opacity-20 disabled:cursor-not-allowed transition-all duration-150 font-mono border border-transparent hover:border-border"
+                style={
+                  days > maxDays
+                    ? { background: '#1A1D24', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', color: '#6B7280', padding: '3px 10px', fontSize: '12px', cursor: 'not-allowed', opacity: 0.3, fontFamily: 'monospace' }
+                    : activePresetDays === days
+                      ? { background: 'rgba(0,200,150,0.12)', border: '1px solid #00C896', borderRadius: '6px', color: '#00C896', padding: '3px 10px', fontSize: '12px', cursor: 'pointer', fontFamily: 'monospace' }
+                      : { background: '#1A1D24', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', color: '#6B7280', padding: '3px 10px', fontSize: '12px', cursor: 'pointer', fontFamily: 'monospace' }
+                }
               >
                 {label}
               </button>

@@ -11,6 +11,10 @@
   --accent: #00C896;
   --accent-hover: #00B085;
   --accent-dim: rgba(0,200,150,0.1);
+  --accent-blue: #3B82F6;
+  --accent-blue-bg: rgba(59,130,246,0.1);
+  --accent-purple: #A855F7;
+  --accent-orange: #F97316;
   --bull: #00C896;
   --bear: #FF4560;
   --warn: #F59E0B;
@@ -24,6 +28,9 @@
 
 body {
   background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(0,200,150,0.03) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(59,130,246,0.03) 0%, transparent 60%);
   color: var(--text-primary);
   font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -158,5 +165,25 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 @media (max-width: 767px) {
   .main-content {
     padding-bottom: 60px;
+  }
+}
+
+/* ── Landing page stats grid ───────────────────────────────────────────────── */
+
+.landing-stats .stat-item {
+  border-right: 1px solid rgba(255,255,255,0.07);
+}
+.landing-stats .stat-item:last-child {
+  border-right: none;
+}
+@media (max-width: 767px) {
+  .landing-stats .stat-item {
+    border-right: none;
+  }
+  .landing-stats .stat-item:nth-child(odd) {
+    border-right: 1px solid rgba(255,255,255,0.07);
+  }
+  .landing-stats .stat-item:nth-child(-n+2) {
+    border-bottom: 1px solid rgba(255,255,255,0.07);
   }
 }

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import clsx from 'clsx'
 import TopBar from './components/TopBar'
+import LandingPage from './pages/LandingPage'
 import Dashboard from './pages/Dashboard'
 import LiveAnalysis from './pages/LiveAnalysis'
 import Backtesting from './pages/Backtesting'
@@ -15,11 +16,11 @@ import Settings from './pages/Settings'
 import { useWebSocket } from './hooks/useWebSocket'
 
 const NAV_ITEMS = [
-  { to: '/',         label: 'Dashboard', icon: LayoutDashboard, end: true  },
-  { to: '/live',     label: 'Live',      icon: Activity,         end: false },
-  { to: '/backtest', label: 'Backtest',  icon: BarChart2,        end: false },
-  { to: '/signals',  label: 'Signals',   icon: History,          end: false },
-  { to: '/settings', label: 'Settings',  icon: SettingsIcon,     end: false },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: false },
+  { to: '/live',      label: 'Live',      icon: Activity,         end: false },
+  { to: '/backtest',  label: 'Backtest',  icon: BarChart2,        end: false },
+  { to: '/signals',   label: 'Signals',   icon: History,          end: false },
+  { to: '/settings',  label: 'Settings',  icon: SettingsIcon,     end: false },
 ]
 
 function AppInner() {
@@ -121,12 +122,12 @@ function AppInner() {
         {/* Main content */}
         <main className="flex-1 overflow-hidden main-content">
           <Routes>
-            <Route path="/"         element={<Dashboard />} />
-            <Route path="/live"     element={<LiveAnalysis />} />
-            <Route path="/backtest" element={<Backtesting />} />
-            <Route path="/signals"  element={<SignalHistory />} />
-            <Route path="/brokers"  element={<BrokerManagement />} />
-            <Route path="/settings" element={<Settings />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/live"      element={<LiveAnalysis />} />
+            <Route path="/backtest"  element={<Backtesting />} />
+            <Route path="/signals"   element={<SignalHistory />} />
+            <Route path="/brokers"   element={<BrokerManagement />} />
+            <Route path="/settings"  element={<Settings />} />
           </Routes>
         </main>
       </div>
@@ -152,7 +153,10 @@ function AppInner() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AppInner />
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/*" element={<AppInner />} />
+      </Routes>
     </BrowserRouter>
   )
 }

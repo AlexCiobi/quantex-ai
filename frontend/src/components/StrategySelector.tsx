@@ -28,6 +28,38 @@ const ALL_TAB: TabDef = {
   activeColor: '#8B92A5',
 }
 
+const INACTIVE_STYLE: React.CSSProperties = {
+  background: '#1A1D24',
+  border: '1px solid rgba(255,255,255,0.2)',
+  borderRadius: '8px',
+  color: '#8B92A5',
+  padding: '6px 16px',
+  fontSize: '13px',
+  fontWeight: 500,
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '6px',
+  whiteSpace: 'nowrap',
+  transition: 'border-color 150ms ease, color 150ms ease',
+}
+
+const ACTIVE_STYLE: React.CSSProperties = {
+  background: 'rgba(0,200,150,0.15)',
+  border: '1px solid #00C896',
+  borderRadius: '8px',
+  color: '#00C896',
+  padding: '6px 16px',
+  fontSize: '13px',
+  fontWeight: 600,
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '6px',
+  whiteSpace: 'nowrap',
+  transition: 'border-color 150ms ease, color 150ms ease',
+}
+
 export default function StrategySelector({
   context = 'live',
   showAll = false,
@@ -55,8 +87,8 @@ export default function StrategySelector({
   }
 
   return (
-    <div className={clsx('flex items-center gap-1 overflow-x-auto flex-nowrap md:flex-wrap', className)}>
-      {tabs.map(({ id, label, shortLabel, color, activeColor }) => {
+    <div className={clsx('flex items-center overflow-x-auto flex-nowrap md:flex-wrap', className)} style={{ gap: '8px' }}>
+      {tabs.map(({ id, label, shortLabel, color }) => {
         const isActive = selectedStrategy === id
         const badge = badges?.[id]
 
@@ -65,29 +97,26 @@ export default function StrategySelector({
             key={id}
             onClick={() => handleSelect(id)}
             title={compact ? label : undefined}
-            className={clsx(
-              'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium',
-              'border transition-all duration-150 whitespace-nowrap',
-              isActive
-                ? 'border-border-hover bg-surface-2'
-                : 'border-transparent text-text-muted hover:text-text-secondary hover:bg-surface-2',
-            )}
-            style={isActive ? { color: activeColor } : undefined}
+            style={isActive ? ACTIVE_STYLE : INACTIVE_STYLE}
           >
             <span
-              className="w-[5px] h-[5px] rounded-full shrink-0"
-              style={{ backgroundColor: isActive ? activeColor : color }}
+              style={{
+                width: '5px',
+                height: '5px',
+                borderRadius: '50%',
+                flexShrink: 0,
+                backgroundColor: isActive ? '#00C896' : color,
+              }}
             />
 
             {compact ? shortLabel : label}
 
             {badge !== undefined && (
               <span
-                className="ml-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold leading-none"
                 style={
                   isActive
-                    ? { backgroundColor: `${color}33`, color: activeColor }
-                    : { backgroundColor: '#1A1D24', color: '#4B5563' }
+                    ? { backgroundColor: 'rgba(0,200,150,0.15)', color: '#00C896', padding: '1px 5px', borderRadius: '4px', fontSize: '9px', fontWeight: 700, lineHeight: 1 }
+                    : { backgroundColor: '#1A1D24', color: '#4B5563', padding: '1px 5px', borderRadius: '4px', fontSize: '9px', fontWeight: 700, lineHeight: 1 }
                 }
               >
                 {badge}

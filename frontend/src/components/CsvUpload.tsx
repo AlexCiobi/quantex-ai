@@ -126,7 +126,7 @@ export default function CsvUpload() {
   }, [])
 
   return (
-    <div className="bg-surface rounded-xl border border-border overflow-hidden">
+    <div className="bg-surface rounded-[10px] border border-[rgba(255,255,255,0.1)] hover:border-[rgba(255,255,255,0.2)] overflow-hidden transition-all duration-150">
       <button
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-[rgba(255,255,255,0.02)] transition-all duration-150"
