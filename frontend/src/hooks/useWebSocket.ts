@@ -2,7 +2,8 @@ import { useEffect, useRef, useCallback } from 'react'
 import { useAppStore } from '../store/appStore'
 import type { WSMessage, TradeSignal } from '../types'
 
-const WS_URL = import.meta.env.VITE_WS_URL || 'ws://localhost:8000/ws'
+const PROD_WS_URL = 'wss://quantexai-api.onrender.com/ws'
+const WS_URL = import.meta.env.VITE_WS_URL || (import.meta.env.PROD ? PROD_WS_URL : 'ws://localhost:8000/ws')
 
 export function useWebSocket() {
   const wsRef = useRef<WebSocket | null>(null)
