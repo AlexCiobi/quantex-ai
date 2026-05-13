@@ -1,0 +1,24 @@
+{
+  "name": "smartflow-ai",
+  "version": "1.0.0",
+  "description": "AI-powered NASDAQ 100 futures trading assistant based on Smart Money Concepts (SMC).",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://x-access-token:REMOVED_TOKEN@github.com/AlexCiobi/quantexai.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/AlexCiobi/quantexai/issues"
+  },
+  "homepage": "https://github.com/AlexCiobi/quantexai#readme",
+  "devDependencies": {
+    "canvas": "^3.2.3"
+  }
+}

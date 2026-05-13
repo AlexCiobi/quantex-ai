@@ -30,9 +30,7 @@
   <nav class="nav">
     <div class="nav-inner">
       <a href="index.html" class="nav-logo">
-        <div class="logo-mark">
-          <svg viewBox="0 0 36 36" fill="none" width="36" height="36"><circle cx="16" cy="16" r="11" stroke="url(#lgN)" stroke-width="2.2"/><line x1="23" y1="23" x2="32" y2="32" stroke="url(#lgN)" stroke-width="2.5" stroke-linecap="round"/><polyline points="10,19 14,15 18,17 22,11" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><defs><linearGradient id="lgN" x1="4" y1="4" x2="32" y2="32"><stop stop-color="#0066ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs></svg>
-        </div>
+        <img src="images/logo.png" class="logo-mark" alt="Quantex AI" style="border-radius:6px;object-fit:contain;">
         Quantex AI
       </a>
       <ul class="nav-links">
@@ -47,6 +45,21 @@
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         </button>
+        <a href="https://quantexai-app.netlify.app/login"
+           style="color:#8B92A5;font-size:14px;text-decoration:none;margin-right:16px;transition:color 0.15s;"
+           onmouseover="this.style.color='#FFFFFF'" onmouseout="this.style.color='#8B92A5'">
+          Sign in
+        </a>
+        <a href="https://quantexai-app.netlify.app/login"
+           style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#1A1D24;border:1px solid rgba(255,255,255,0.12);text-decoration:none;margin-right:12px;transition:border-color 0.15s;"
+           title="Sign in"
+           onmouseover="this.style.borderColor='rgba(255,255,255,0.3)';this.querySelector('svg').setAttribute('stroke','#FFFFFF')"
+           onmouseout="this.style.borderColor='rgba(255,255,255,0.12)';this.querySelector('svg').setAttribute('stroke','#8B92A5')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B92A5" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </a>
         <a href="pricing.html" class="btn btn-primary">Start Trading</a>
         <button class="mobile-menu-btn" aria-label="Menu">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -568,7 +581,7 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <a href="index.html" class="nav-logo">
-            <div class="logo-mark"><svg viewBox="0 0 36 36" fill="none" width="28" height="28"><circle cx="16" cy="16" r="11" stroke="url(#lgF)" stroke-width="2.2"/><line x1="23" y1="23" x2="32" y2="32" stroke="url(#lgF)" stroke-width="2.5" stroke-linecap="round"/><polyline points="10,19 14,15 18,17 22,11" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><defs><linearGradient id="lgF" x1="4" y1="4" x2="32" y2="32"><stop stop-color="#0066ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs></svg></div>
+            <img src="images/logo.png" class="logo-mark" alt="Quantex AI" style="border-radius:6px;object-fit:contain;">
             Quantex AI
           </a>
           <p style="margin-top: 12px;">Algorithmic trading signals for NQ futures. Built with institutional-grade strategies and real-time risk management.</p>

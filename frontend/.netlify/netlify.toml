@@ -9,6 +9,7 @@ headers = []
 publish = "/Users/ciobanualexandru/smartflow-ai/frontend/dist"
 publishOrigin = "ui"
 commandOrigin = "ui"
+base = "/Users/ciobanualexandru/smartflow-ai/frontend"
 command = "npm run build"
 
 [build.environment]

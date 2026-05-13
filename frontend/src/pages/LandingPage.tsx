@@ -113,20 +113,12 @@ export default function LandingPage() {
           zIndex: 50,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{
-            width: '32px', height: '32px',
-            background: 'rgba(0,200,150,0.1)',
-            border: '1px solid rgba(0,200,150,0.25)',
-            borderRadius: '8px',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            flexShrink: 0,
-          }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M3 17l6-6 4 4 8-8" stroke="#00C896" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M17 7h4v4" stroke="#00C896" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <img
+            src="/quantex-logo.png"
+            alt="Quantex"
+            style={{ width: '36px', height: '36px', objectFit: 'contain', flexShrink: 0 }}
+          />
           <span style={{ fontWeight: 700, fontSize: '15px', color: '#FFFFFF', letterSpacing: '0.02em' }}>
             Quantex AI
           </span>
