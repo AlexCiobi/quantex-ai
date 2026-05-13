@@ -23,20 +23,9 @@ export function useAuth() {
   return useContext(AuthContext)
 }
 
-async function checkSubscription(userId: string): Promise<boolean> {
-  try {
-    const { data } = await supabase
-      .from('subscriptions')
-      .select('status, current_period_end')
-      .eq('user_id', userId)
-      .single()
-    return (
-      data?.status === 'active' &&
-      new Date(data.current_period_end) > new Date()
-    )
-  } catch {
-    return false
-  }
+async function checkSubscription(_userId: string): Promise<boolean> {
+  // Subscription gating disabled — all authenticated users have access
+  return true
 }
 
 const Spinner = () => (

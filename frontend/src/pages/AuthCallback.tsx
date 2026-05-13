@@ -12,19 +12,7 @@ export default function AuthCallback() {
         navigate('/login?error=auth_failed')
         return
       }
-      try {
-        const { data } = await supabase
-          .from('subscriptions')
-          .select('status, current_period_end')
-          .eq('user_id', session.user.id)
-          .single()
-        const hasAccess =
-          data?.status === 'active' &&
-          new Date(data.current_period_end) > new Date()
-        navigate(hasAccess ? '/dashboard' : '/no-subscription')
-      } catch {
-        navigate('/no-subscription')
-      }
+      navigate('/dashboard')
     }
     run()
   }, [navigate])
