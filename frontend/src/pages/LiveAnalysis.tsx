@@ -19,9 +19,9 @@ import type { Candle, LiveSignal, LiveConfig, Strategy, StrategyOrAll } from '..
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const PROD_API_URL = 'https://quantexai-api.onrender.com'
-const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? PROD_API_URL : 'http://localhost:8000')
-const WS_BASE  = API_BASE.replace(/^http/, 'ws')
+const PROD_WS_URL = 'wss://quantexai-api.onrender.com'
+const WS_BASE = import.meta.env.VITE_WS_URL ||
+  (import.meta.env.PROD ? PROD_WS_URL : `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}`)
 
 const SYMBOLS    = ['NQ1!', 'ES1!', 'EURUSD', 'GBPUSD', 'BTCUSDT', 'ETHUSDT']
 const TIMEFRAMES = ['1m', '5m', '15m', '1h', '4h', '1D']

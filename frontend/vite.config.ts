@@ -15,6 +15,15 @@ export default defineConfig({
         target: 'ws://localhost:8000',
         ws: true,
       },
+      '/live/ws': {
+        target: 'ws://localhost:8000',
+        ws: true,
+        changeOrigin: true,
+      },
+      '/live': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
     },
   },
 })

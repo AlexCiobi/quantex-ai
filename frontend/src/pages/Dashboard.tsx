@@ -17,9 +17,9 @@ import { formatPrice, formatUSD } from '../utils/format'
 import { STRATEGY_META, ALL_STRATEGIES } from '../types'
 import type { StoredSignal, Strategy, StrategyOrAll } from '../types'
 
-const PROD_API_URL = 'https://quantexai-api.onrender.com'
-const API_BASE = (import.meta.env.VITE_API_URL as string) || (import.meta.env.PROD ? PROD_API_URL : 'http://localhost:8000')
-const WS_BASE  = API_BASE.replace(/^http/, 'ws')
+const PROD_WS_URL = 'wss://quantexai-api.onrender.com'
+const WS_BASE = import.meta.env.VITE_WS_URL ||
+  (import.meta.env.PROD ? PROD_WS_URL : `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}`)
 
 // ── Analysis checklist ────────────────────────────────────────────────────
 
