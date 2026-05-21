@@ -20,42 +20,44 @@ export default function InstallPrompt() {
     <div style={{
       position: 'fixed', bottom: '80px', left: '50%',
       transform: 'translateX(-50%)', zIndex: 999,
-      background: '#111318',
-      border: '1px solid rgba(0,200,150,0.4)',
+      background: 'rgba(13,8,33,0.95)',
+      border: '1px solid rgba(167,139,250,0.3)',
       borderRadius: '14px', padding: '16px 20px',
       display: 'flex', alignItems: 'center', gap: '14px',
-      boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
+      boxShadow: '0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(167,139,250,0.1)',
+      backdropFilter: 'blur(12px)',
       maxWidth: '340px', width: 'calc(100% - 32px)'
     }}>
       <div style={{
         width: '40px', height: '40px', flexShrink: 0,
-        background: '#00C896', borderRadius: '10px',
+        background: 'linear-gradient(135deg, #7c3aed, #a78bfa)',
+        borderRadius: '10px',
         display: 'flex', alignItems: 'center',
         justifyContent: 'center',
-        fontSize: '20px', fontWeight: 800, color: '#0A0B0E'
+        fontSize: '20px', fontWeight: 800, color: '#fff'
       }}>Q</div>
       <div style={{ flex: 1 }}>
-        <div style={{ color: '#fff', fontSize: '14px',
+        <div style={{ color: '#f8fafc', fontSize: '14px',
           fontWeight: 600, marginBottom: '2px' }}>
           Add to Home Screen
         </div>
-        <div style={{ color: '#8B92A5', fontSize: '12px' }}>
+        <div style={{ color: '#6b7280', fontSize: '12px' }}>
           Install Quantex for quick access
         </div>
       </div>
       <div style={{ display: 'flex', gap: '8px' }}>
         <button onClick={() => setVisible(false)} style={{
           background: 'transparent',
-          border: '1px solid rgba(255,255,255,0.1)',
-          borderRadius: '8px', color: '#8B92A5',
+          border: '1px solid rgba(167,139,250,0.2)',
+          borderRadius: '8px', color: '#6b7280',
           padding: '6px 10px', fontSize: '12px', cursor: 'pointer'
         }}>Later</button>
         <button onClick={async () => {
           await prompt.prompt()
           setVisible(false)
         }} style={{
-          background: '#00C896', border: 'none',
-          borderRadius: '8px', color: '#0A0B0E',
+          background: 'linear-gradient(135deg, #a78bfa, #7c3aed)', border: 'none',
+          borderRadius: '8px', color: '#fff',
           padding: '6px 12px', fontSize: '12px',
           fontWeight: 700, cursor: 'pointer'
         }}>Install</button>

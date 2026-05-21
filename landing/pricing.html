@@ -4,23 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pricing — Quantex AI</title>
-  <meta name="description" content="Quantex AI pricing plans. Starter $97/mo, Pro $197/mo, Institutional $497/mo. All plans include risk management and real-time signals." />
+  <meta name="description" content="Quantex AI pricing plans. Starter $97/mo, Pro $197/mo, Elite $297/mo, Institutional $497/mo. All plans include real-time signals via Discord and email." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
 </head>
 <body>
+  <div id="stars-bg"></div>
   <div class="page-transition active"></div>
-  <div id="cursor"></div>
-  <div id="cursor-follower"></div>
   <canvas id="bgCanvas" style="position:fixed;inset:0;z-index:0;pointer-events:none;"></canvas>
 
   <!-- Navigation -->
   <nav class="nav">
     <div class="nav-inner">
       <a href="index.html" class="nav-logo">
-        <img src="images/logo.png" class="logo-mark" alt="Quantex AI" style="border-radius:6px;object-fit:contain;">
+        <img src="images/logo.png?v=2" class="logo-mark" alt="Quantex AI" style="border-radius:6px;object-fit:contain;">
         Quantex AI
       </a>
       <ul class="nav-links">
@@ -35,21 +34,25 @@
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         </button>
-        <a href="https://quantexai-app.netlify.app/login"
-           style="color:#8B92A5;font-size:14px;text-decoration:none;margin-right:16px;transition:color 0.15s;"
-           onmouseover="this.style.color='#FFFFFF'" onmouseout="this.style.color='#8B92A5'">
-          Sign in
-        </a>
-        <a href="https://quantexai-app.netlify.app/login"
-           style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#1A1D24;border:1px solid rgba(255,255,255,0.12);text-decoration:none;margin-right:12px;transition:border-color 0.15s;"
-           title="Sign in"
-           onmouseover="this.style.borderColor='rgba(255,255,255,0.3)';this.querySelector('svg').setAttribute('stroke','#FFFFFF')"
-           onmouseout="this.style.borderColor='rgba(255,255,255,0.12)';this.querySelector('svg').setAttribute('stroke','#8B92A5')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B92A5" stroke-width="2">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
-          </svg>
-        </a>
+        <!-- Signed-out state -->
+        <div id="auth-signedout" style="display:flex;align-items:center;gap:8px;">
+          <button onclick="handleSignIn()" style="color:#8B92A5;font-size:14px;background:none;border:none;cursor:pointer;padding:0;margin-right:8px;transition:color 0.15s;" onmouseover="this.style.color='#FFFFFF'" onmouseout="this.style.color='#8B92A5'">Sign in</button>
+          <button onclick="handleSignIn()" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#1A1D24;border:1px solid rgba(255,255,255,0.12);cursor:pointer;margin-right:12px;transition:border-color 0.15s;" title="Sign in" onmouseover="this.style.borderColor='rgba(167,139,250,0.5)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.12)'">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B92A5" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </button>
+        </div>
+        <!-- Signed-in state: avatar + dropdown -->
+        <div id="auth-signedin" style="display:none;align-items:center;gap:8px;margin-right:12px;position:relative;">
+          <button id="avatar-btn" onclick="toggleAuthDropdown()" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#a78bfa,#ec4899);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;letter-spacing:0.02em;flex-shrink:0;">
+            <span id="avatar-initials">?</span>
+          </button>
+          <div id="auth-dropdown" style="display:none;position:absolute;top:44px;right:0;background:#0d0821;border:1px solid rgba(167,139,250,0.25);border-radius:12px;padding:6px;min-width:210px;box-shadow:0 8px 32px rgba(0,0,0,0.5);z-index:200;">
+            <div id="auth-user-email" style="padding:8px 12px 10px;font-size:11px;color:#6b7280;border-bottom:1px solid rgba(167,139,250,0.1);margin-bottom:4px;word-break:break-all;"></div>
+            <div id="auth-plan" style="display:none;padding:7px 12px 9px;border-bottom:1px solid rgba(167,139,250,0.08);margin-bottom:4px;"></div>
+            <a id="auth-goto-platform" href="https://quantexai-app.netlify.app" style="display:block;padding:9px 12px;font-size:13px;color:#c4b5fd;text-decoration:none;border-radius:8px;transition:background 0.15s;" onmouseover="this.style.background='rgba(167,139,250,0.1)'" onmouseout="this.style.background='transparent'">Open Platform →</a>
+            <button onclick="handleSignOut()" style="display:block;width:100%;text-align:left;padding:9px 12px;font-size:13px;color:#9ca3af;background:none;border:none;cursor:pointer;border-radius:8px;transition:background 0.15s;" onmouseover="this.style.background='rgba(239,68,68,0.08)';this.style.color='#fca5a5'" onmouseout="this.style.background='transparent';this.style.color='#9ca3af'">Sign out</button>
+          </div>
+        </div>
         <a href="pricing.html" class="btn btn-primary">Start Trading</a>
         <button class="mobile-menu-btn" aria-label="Menu">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -95,37 +98,37 @@
   <!-- Pricing Cards -->
   <section class="section" style="padding-top: 40px;">
     <div class="container">
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; max-width: 1080px; margin: 0 auto;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; max-width: 1280px; margin: 0 auto;">
 
         <!-- Starter -->
         <div class="pricing-card reveal reveal-d1">
           <div style="margin-bottom: 24px;">
             <h4 style="margin-bottom: 8px;">Starter</h4>
-            <p style="font-size: 0.85rem;">Perfect for traders getting started with algorithmic signals.</p>
+            <p style="font-size: 0.85rem;">Perfect for traders just getting started with algorithmic signals.</p>
           </div>
           <div style="margin-bottom: 24px;">
             <span class="mono" style="font-size: 3rem; font-weight: 700; color: var(--text-primary);">$<span data-monthly="97" data-annual="78">97</span></span>
             <span style="color: var(--text-muted); font-size: 0.85rem;">/month</span>
           </div>
-          <a href="#" class="btn btn-outline" style="width: 100%; text-align: center; margin-bottom: 28px;">Get Started</a>
+          <a href="https://quantexai-app.netlify.app/login?plan=starter" onclick="subscribeToPlan('starter'); return false;" class="btn btn-outline" style="width: 100%; text-align: center; margin-bottom: 28px;">Get Started</a>
           <ul style="list-style: none; font-size: 0.85rem;">
             <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-green">&#10003;</span> 2 strategies (EMA Trend + VWAP)
+              <span class="text-green">&#10003;</span> 1 strategy included: Breakout
             </li>
             <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-green">&#10003;</span> Real-time signal dashboard
+              <span class="text-green">&#10003;</span> Up to 2 signals per day
             </li>
             <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-green">&#10003;</span> ATR-based risk management
+              <span class="text-green">&#10003;</span> Access to Quantex Discord (general + signals channels)
             </li>
             <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-green">&#10003;</span> Desktop notifications
+              <span class="text-green">&#10003;</span> Backtesting data (last 1 month)
             </li>
-            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-muted); display: flex; align-items: center; gap: 10px;">
-              <span style="opacity: 0.3;">&#10005;</span> IBKR auto-execution
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-green">&#10003;</span> Basic performance statistics
             </li>
-            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-muted); display: flex; align-items: center; gap: 10px;">
-              <span style="opacity: 0.3;">&#10005;</span> Custom strategy parameters
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-green">&#10003;</span> Email support
             </li>
           </ul>
         </div>
@@ -135,67 +138,108 @@
           <div style="position: absolute; top: -1px; left: 50%; transform: translateX(-50%); background: var(--gradient-gold); padding: 4px 20px; border-radius: 0 0 var(--radius-xs) var(--radius-xs); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #0A0E1A;">Most Popular</div>
           <div style="margin-bottom: 24px;">
             <h4 style="margin-bottom: 8px;">Pro</h4>
-            <p style="font-size: 0.85rem;">Full access to all 5 strategies with auto-execution.</p>
+            <p style="font-size: 0.85rem;">For active traders who want more strategies and real-time alerts.</p>
           </div>
           <div style="margin-bottom: 24px;">
             <span class="mono" style="font-size: 3rem; font-weight: 700; color: var(--gold);">$<span data-monthly="197" data-annual="158">197</span></span>
             <span style="color: var(--text-muted); font-size: 0.85rem;">/month</span>
           </div>
-          <a href="#" class="btn btn-gold" style="width: 100%; text-align: center; margin-bottom: 28px;">Start Pro Plan</a>
+          <a href="https://quantexai-app.netlify.app/login?plan=pro" onclick="subscribeToPlan('pro'); return false;" class="btn btn-gold" style="width: 100%; text-align: center; margin-bottom: 28px;">Start Pro Plan</a>
           <ul style="list-style: none; font-size: 0.85rem;">
             <li style="padding: 10px 0; border-top: 1px solid rgba(var(--gold-rgb), 0.1); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-gold">&#10003;</span> All 5 strategies
+              <span class="text-gold">&#10003;</span> 3 strategies: Breakout, SMC, Continuation
             </li>
             <li style="padding: 10px 0; border-top: 1px solid rgba(var(--gold-rgb), 0.1); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-gold">&#10003;</span> Real-time signal dashboard
+              <span class="text-gold">&#10003;</span> Unlimited signals
             </li>
             <li style="padding: 10px 0; border-top: 1px solid rgba(var(--gold-rgb), 0.1); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-gold">&#10003;</span> IBKR paper + live execution
+              <span class="text-gold">&#10003;</span> Private Discord Pro channels
             </li>
             <li style="padding: 10px 0; border-top: 1px solid rgba(var(--gold-rgb), 0.1); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-gold">&#10003;</span> Auto position sizing
+              <span class="text-gold">&#10003;</span> Backtesting data (last 6 months)
             </li>
             <li style="padding: 10px 0; border-top: 1px solid rgba(var(--gold-rgb), 0.1); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-gold">&#10003;</span> Circuit breaker protection
+              <span class="text-gold">&#10003;</span> Real-time alerts via email and Discord
             </li>
             <li style="padding: 10px 0; border-top: 1px solid rgba(var(--gold-rgb), 0.1); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-gold">&#10003;</span> Priority Discord support
+              <span class="text-gold">&#10003;</span> Priority support
+            </li>
+          </ul>
+        </div>
+
+        <!-- Elite -->
+        <div class="pricing-card reveal reveal-d3">
+          <div style="margin-bottom: 24px;">
+            <h4 style="margin-bottom: 8px;">Elite</h4>
+            <p style="font-size: 0.85rem;">Full access for serious traders who want every edge available.</p>
+          </div>
+          <div style="margin-bottom: 24px;">
+            <span class="mono" style="font-size: 3rem; font-weight: 700; color: var(--text-primary);">$<span data-monthly="297" data-annual="238">297</span></span>
+            <span style="color: var(--text-muted); font-size: 0.85rem;">/month</span>
+          </div>
+          <a href="https://quantexai-app.netlify.app/login?plan=elite" onclick="subscribeToPlan('elite'); return false;" class="btn btn-outline" style="width: 100%; text-align: center; margin-bottom: 28px;">Start Elite Plan</a>
+          <ul style="list-style: none; font-size: 0.85rem;">
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-green">&#10003;</span> All 5 strategies: Breakout, SMC, Continuation, Supply &amp; Demand, News &amp; Sentiment
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-green">&#10003;</span> Unlimited signals
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-green">&#10003;</span> VIP Discord channel + weekly group sessions
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-green">&#10003;</span> Full backtesting history
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-green">&#10003;</span> Advanced risk management dashboard
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-green">&#10003;</span> 1-on-1 onboarding call
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-green">&#10003;</span> 24/7 support
             </li>
           </ul>
         </div>
 
         <!-- Institutional -->
-        <div class="pricing-card reveal reveal-d3">
+        <div class="pricing-card reveal reveal-d4" style="border-color: rgba(var(--cyan-rgb), 0.3); position: relative;">
+          <div style="position: absolute; top: -1px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, rgba(var(--cyan-rgb),0.9), rgba(var(--cyan-rgb),0.6)); padding: 4px 20px; border-radius: 0 0 var(--radius-xs) var(--radius-xs); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #fff; white-space: nowrap;">For Firms</div>
           <div style="margin-bottom: 24px;">
-            <h4 style="margin-bottom: 8px;">Institutional</h4>
-            <p style="font-size: 0.85rem;">Custom deployment with dedicated infrastructure and support.</p>
+            <h4 style="margin-bottom: 8px; color: var(--cyan);">Institutional</h4>
+            <p style="font-size: 0.85rem;">Built for prop firms and professional trading teams managing multiple accounts.</p>
           </div>
           <div style="margin-bottom: 24px;">
-            <span class="mono" style="font-size: 3rem; font-weight: 700; color: var(--text-primary);">$<span data-monthly="497" data-annual="398">497</span></span>
+            <span class="mono" style="font-size: 3rem; font-weight: 700; color: var(--cyan);">$<span data-monthly="497" data-annual="398">497</span></span>
             <span style="color: var(--text-muted); font-size: 0.85rem;">/month</span>
           </div>
-          <a href="#" class="btn btn-outline" style="width: 100%; text-align: center; margin-bottom: 28px;">Contact Sales</a>
+          <a href="https://quantexai-app.netlify.app/login?plan=institutional" onclick="subscribeToPlan('institutional'); return false;" class="btn btn-outline" style="width: 100%; text-align: center; margin-bottom: 28px; border-color: rgba(var(--cyan-rgb), 0.4); color: var(--cyan);">Start Institutional Plan</a>
           <ul style="list-style: none; font-size: 0.85rem;">
-            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-cyan">&#10003;</span> Everything in Pro
+            <li style="padding: 10px 0; border-top: 1px solid rgba(var(--cyan-rgb), 0.15); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-cyan">&#10003;</span> Everything in Elite
             </li>
-            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-cyan">&#10003;</span> Custom strategy parameters
+            <li style="padding: 10px 0; border-top: 1px solid rgba(var(--cyan-rgb), 0.15); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-cyan">&#10003;</span> Manage up to 5 accounts simultaneously
             </li>
-            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-cyan">&#10003;</span> Multi-instrument support
+            <li style="padding: 10px 0; border-top: 1px solid rgba(var(--cyan-rgb), 0.15); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-cyan">&#10003;</span> Customizable strategy parameters per account
             </li>
-            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-cyan">&#10003;</span> Dedicated server instance
+            <li style="padding: 10px 0; border-top: 1px solid rgba(var(--cyan-rgb), 0.15); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-cyan">&#10003;</span> Dedicated account manager
             </li>
-            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-cyan">&#10003;</span> API access
+            <li style="padding: 10px 0; border-top: 1px solid rgba(var(--cyan-rgb), 0.15); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-cyan">&#10003;</span> Monthly strategy review call
             </li>
-            <li style="padding: 10px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
-              <span class="text-cyan">&#10003;</span> 1-on-1 onboarding call
+            <li style="padding: 10px 0; border-top: 1px solid rgba(var(--cyan-rgb), 0.15); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-cyan">&#10003;</span> API access for data export
+            </li>
+            <li style="padding: 10px 0; border-top: 1px solid rgba(var(--cyan-rgb), 0.15); color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+              <span class="text-cyan">&#10003;</span> Custom reports and business invoicing
             </li>
           </ul>
         </div>
+
       </div>
     </div>
   </section>
@@ -210,12 +254,12 @@
 
       <div style="max-width: 720px; margin: 0 auto;">
         <div class="feature-card reveal reveal-d1" style="margin-bottom: 16px;">
-          <h4 style="margin-bottom: 8px;">Do I need an IBKR account?</h4>
-          <p>For auto-execution, yes. But you can use the Starter plan with just the signal dashboard and place trades manually on any broker.</p>
+          <h4 style="margin-bottom: 8px;">How are signals delivered?</h4>
+          <p>All signals are delivered in real-time via Discord and email. You place the trade manually on any broker of your choice — we provide the signal, entry, stop-loss, and take-profit levels.</p>
         </div>
         <div class="feature-card reveal reveal-d2" style="margin-bottom: 16px;">
           <h4 style="margin-bottom: 8px;">What markets do you cover?</h4>
-          <p>Currently NQ (Nasdaq 100 E-mini futures) only. The Institutional plan includes multi-instrument support (ES, YM, RTY).</p>
+          <p>We cover Futures contracts (including major indices), Forex pairs, and global Index CFDs. Signals for all supported markets are delivered via Discord and email across all plans.</p>
         </div>
         <div class="feature-card reveal reveal-d3" style="margin-bottom: 16px;">
           <h4 style="margin-bottom: 8px;">Can I cancel anytime?</h4>
@@ -227,7 +271,7 @@
         </div>
         <div class="feature-card reveal reveal-d5">
           <h4 style="margin-bottom: 8px;">What's the minimum account size?</h4>
-          <p>We recommend a minimum of $25,000 for NQ futures trading. The 1% risk-per-trade sizing works best with accounts above this threshold.</p>
+          <p>We recommend a minimum of $5,000–$10,000 for Forex pairs and $25,000+ for Futures contracts. The 1% risk-per-trade sizing works best with accounts above these thresholds.</p>
         </div>
       </div>
     </div>
@@ -239,7 +283,7 @@
       <h2>Start trading with<br><span class="gradient-text-premium">institutional-grade signals</span></h2>
       <p style="margin-top: 20px; max-width: 520px; margin-left: auto; margin-right: auto;">Join today and let AI find the setups while you manage the risk. 14-day money-back guarantee on all plans.</p>
       <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 36px;">
-        <a href="#" class="btn btn-gold btn-large">Start Pro Plan — $197/mo</a>
+        <a href="https://quantexai-app.netlify.app/login" class="btn btn-gold btn-large">Start Pro Plan — $197/mo</a>
       </div>
     </div>
   </section>
@@ -251,14 +295,12 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <a href="index.html" class="nav-logo">
-            <img src="images/logo.png" class="logo-mark" alt="Quantex AI" style="border-radius:6px;object-fit:contain;">
+            <img src="images/logo.png?v=2" class="logo-mark" alt="Quantex AI" style="border-radius:6px;object-fit:contain;">
             Quantex AI
           </a>
-          <p style="margin-top: 12px;">Algorithmic trading signals for NQ futures. Built with institutional-grade strategies and real-time risk management.</p>
+          <p style="margin-top: 12px;">Algorithmic trading signals across Futures, Forex pairs, and major Indices. Built with institutional-grade strategies and real-time risk management.</p>
         </div>
         <div class="footer-col"><h5>Product</h5><ul><li><a href="features.html">Strategies</a></li><li><a href="results.html">Results</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
-        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About</a></li><li><a href="#">Blog</a></li><li><a href="#">Contact</a></li></ul></div>
-        <div class="footer-col"><h5>Legal</h5><ul><li><a href="#">Terms of Service</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Risk Disclosure</a></li></ul></div>
       </div>
       <div class="footer-bottom">
         <span>2026 Quantex AI. All rights reserved.</span>
@@ -271,5 +313,24 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
   <script src="js/main.js?v=4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    async function subscribeToPlan(plan) {
+      try { localStorage.setItem('pending_plan', plan) } catch (e) {}
+      var platformBase = window.location.hostname === 'localhost'
+        ? 'http://localhost:5173'
+        : 'https://quantexai-app.netlify.app'
+      var result = await window._quantexSb.auth.getSession()
+      var session = result.data && result.data.session
+      if (session && session.user) {
+        // Already signed in — go straight to platform
+        window.location.href = platformBase + '/dashboard?plan=' + plan
+      } else {
+        // Not signed in — redirect to platform login page (has sign-up option)
+        window.location.href = platformBase + '/login?plan=' + plan
+      }
+    }
+  </script>
 </body>
 </html>

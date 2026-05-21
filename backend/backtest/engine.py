@@ -49,11 +49,11 @@ class BacktestConfig:
     risk_pct: float = settings.RISK_PER_TRADE_PCT
     min_rr: float = settings.MIN_RR_RATIO
     min_confluences: int = 2  # Require at least 2 confluences (FVG + one more)
-    session_filter: List[str] = field(default_factory=lambda: ["LONDON", "NY_OPEN", "NY_PM"])
+    session_filter: List[str] = field(default_factory=lambda: ["LONDON", "NY_OPEN"])
     htf_lookback: int = 60   # HTF candles for bias (60 trading days ≈ 3 months, more responsive)
-    max_trade_candles: int = 48  # force-close after N candles (0 = disabled)
-    trade_cooldown_hours: float = 8.0  # minimum hours between trades
-    use_signal_gates: bool = True
+    max_trade_candles: int = 96  # force-close after N candles — 96×5m=8h, doubled from 48 to give TP time to hit
+    trade_cooldown_hours: float = 4.0  # minimum hours between trades
+    use_signal_gates: bool = False
 
 
 class BacktestEngine(BaseBacktestEngine):
@@ -323,14 +323,12 @@ class BacktestEngine(BaseBacktestEngine):
                                 dbg_signal_generated += 1
                                 _today = ts.strftime("%Y-%m-%d")
                                 _day_trades = sum(1 for t in all_trades if t.entry_time.strftime("%Y-%m-%d") == _today)
-                                if _day_trades < 3 and not _in_cooldown:
-                                    if signal.active_confluences == ["SWEEP"]:
-                                        active_trade = self._open_trade(signal, candle, ts)
-                                        active_trade_entry_idx = i
-                                        setup_state = SetupState.TRADE_OPEN
-                                    else:
-                                        active_signal = signal
-                                        setup_state = SetupState.WAITING_FOR_ENTRY
+                                # Only take signals with real structure confluence (FVG/OB)
+                                # SWEEP-only signals are market-order entries at BOS close — poor quality
+                                _has_structure = signal.active_confluences != ["SWEEP"]
+                                if _day_trades < 3 and not _in_cooldown and _has_structure:
+                                    active_signal = signal
+                                    setup_state = SetupState.WAITING_FOR_ENTRY
 
             elif setup_state == SetupState.MSS_CONFIRMED:
                 if current_mss:
@@ -347,14 +345,10 @@ class BacktestEngine(BaseBacktestEngine):
                             dbg_signal_generated += 1
                             _today = ts.strftime("%Y-%m-%d")
                             _day_trades = sum(1 for t in all_trades if t.entry_time.strftime("%Y-%m-%d") == _today)
-                            if _day_trades < 3:
-                                if signal.active_confluences == ["SWEEP"]:
-                                    active_trade = self._open_trade(signal, candle, ts)
-                                    active_trade_entry_idx = i
-                                    setup_state = SetupState.TRADE_OPEN
-                                else:
-                                    active_signal = signal
-                                    setup_state = SetupState.WAITING_FOR_ENTRY
+                            _has_structure = signal.active_confluences != ["SWEEP"]
+                            if _day_trades < 3 and _has_structure:
+                                active_signal = signal
+                                setup_state = SetupState.WAITING_FOR_ENTRY
 
                     bos = detect_bos(window, current_mss)
                     if bos:
@@ -380,14 +374,10 @@ class BacktestEngine(BaseBacktestEngine):
                             dbg_signal_generated += 1
                             _today = ts.strftime("%Y-%m-%d")
                             _day_trades = sum(1 for t in all_trades if t.entry_time.strftime("%Y-%m-%d") == _today)
-                            if _day_trades < 3:
-                                if signal.active_confluences == ["SWEEP"]:
-                                    active_trade = self._open_trade(signal, candle, ts)
-                                    active_trade_entry_idx = i
-                                    setup_state = SetupState.TRADE_OPEN
-                                else:
-                                    active_signal = signal
-                                    setup_state = SetupState.WAITING_FOR_ENTRY
+                            _has_structure = signal.active_confluences != ["SWEEP"]
+                            if _day_trades < 3 and _has_structure:
+                                active_signal = signal
+                                setup_state = SetupState.WAITING_FOR_ENTRY
 
             elif setup_state == SetupState.WAITING_FOR_ENTRY:
                 if active_signal and active_signal.expired:
@@ -402,8 +392,9 @@ class BacktestEngine(BaseBacktestEngine):
                     _max_per_day = 3
                     today_str = ts.strftime("%Y-%m-%d")
                     _today_count = sum(1 for t in all_trades if t.entry_time.strftime("%Y-%m-%d") == today_str)
-                    _daily_limit_hit  = self._daily_loss_exceeded(all_trades, ts, self.config.account_size, max_daily_loss_pct=1.0)
-                    _weekly_limit_hit = self._weekly_loss_exceeded(all_trades, ts, self.config.account_size, max_weekly_loss_pct=3.0)
+                    _risk = getattr(self.config, "risk_pct", 1.0)
+                    _daily_limit_hit  = self._daily_loss_exceeded(all_trades, ts, self.config.account_size, max_daily_loss_pct=_risk * 2.0)
+                    _weekly_limit_hit = self._weekly_loss_exceeded(all_trades, ts, self.config.account_size, max_weekly_loss_pct=_risk * 4.0)
                     if _today_count < _max_per_day and not _in_cooldown and not _daily_limit_hit and not _weekly_limit_hit:
                         active_signal = check_signal_expiry(active_signal, current_price)
                         if not active_signal.expired:
@@ -532,16 +523,9 @@ class BacktestEngine(BaseBacktestEngine):
             min_confluences=self.config.min_confluences,
         )
 
-        # ── Fallback: sweep-based entry when FVG/OB signal fails ─────────────
-        # Always attempt sweep entry when generate_signal returns None.
-        # The FVG/OB-based signal may fail for many reasons (RR, confluences,
-        # mitigated zones) even when valid FVGs exist in the window. The sweep
-        # entry uses a different SL anchor (sweep extreme) and may succeed.
-        if signal is None:
-            signal = self._build_sweep_entry_signal(
-                sweep, mss, bias, liquidity,
-                current_price, session, session_priority,
-            )
+        # Fallback sweep entry is disabled — SWEEP-only signals have too low a win rate
+        # (market-order entry at BOS close with no structure zone to lean on).
+        # Only FVG/OB-based signals (limit-order retests) qualify for trades.
 
         return signal
 

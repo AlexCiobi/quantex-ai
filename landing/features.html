@@ -4,23 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Strategies — Quantex AI</title>
-  <meta name="description" content="5 institutional-grade NQ trading strategies running simultaneously. EMA Trend, BB Squeeze, RSI Divergence, VWAP Reversion, and MACD Confluence." />
+  <meta name="description" content="5 institutional-grade trading strategies running simultaneously across Futures, Forex pairs, and major Indices. SMC, Breakout, Trend Continuation, Supply &amp; Demand, and News &amp; Sentiment." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
 </head>
 <body>
+  <div id="stars-bg"></div>
   <div class="page-transition active"></div>
-  <div id="cursor"></div>
-  <div id="cursor-follower"></div>
   <canvas id="bgCanvas" style="position:fixed;inset:0;z-index:0;pointer-events:none;"></canvas>
 
   <!-- Navigation -->
   <nav class="nav">
     <div class="nav-inner">
       <a href="index.html" class="nav-logo">
-        <img src="images/logo.png" class="logo-mark" alt="Quantex AI" style="border-radius:6px;object-fit:contain;">
+        <img src="images/logo.png?v=2" class="logo-mark" alt="Quantex AI" style="border-radius:6px;object-fit:contain;">
         Quantex AI
       </a>
       <ul class="nav-links">
@@ -35,21 +34,25 @@
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         </button>
-        <a href="https://quantexai-app.netlify.app/login"
-           style="color:#8B92A5;font-size:14px;text-decoration:none;margin-right:16px;transition:color 0.15s;"
-           onmouseover="this.style.color='#FFFFFF'" onmouseout="this.style.color='#8B92A5'">
-          Sign in
-        </a>
-        <a href="https://quantexai-app.netlify.app/login"
-           style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#1A1D24;border:1px solid rgba(255,255,255,0.12);text-decoration:none;margin-right:12px;transition:border-color 0.15s;"
-           title="Sign in"
-           onmouseover="this.style.borderColor='rgba(255,255,255,0.3)';this.querySelector('svg').setAttribute('stroke','#FFFFFF')"
-           onmouseout="this.style.borderColor='rgba(255,255,255,0.12)';this.querySelector('svg').setAttribute('stroke','#8B92A5')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B92A5" stroke-width="2">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
-          </svg>
-        </a>
+        <!-- Signed-out state -->
+        <div id="auth-signedout" style="display:flex;align-items:center;gap:8px;">
+          <button onclick="handleSignIn()" style="color:#8B92A5;font-size:14px;background:none;border:none;cursor:pointer;padding:0;margin-right:8px;transition:color 0.15s;" onmouseover="this.style.color='#FFFFFF'" onmouseout="this.style.color='#8B92A5'">Sign in</button>
+          <button onclick="handleSignIn()" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#1A1D24;border:1px solid rgba(255,255,255,0.12);cursor:pointer;margin-right:12px;transition:border-color 0.15s;" title="Sign in" onmouseover="this.style.borderColor='rgba(167,139,250,0.5)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.12)'">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B92A5" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </button>
+        </div>
+        <!-- Signed-in state: avatar + dropdown -->
+        <div id="auth-signedin" style="display:none;align-items:center;gap:8px;margin-right:12px;position:relative;">
+          <button id="avatar-btn" onclick="toggleAuthDropdown()" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#a78bfa,#ec4899);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;letter-spacing:0.02em;flex-shrink:0;">
+            <span id="avatar-initials">?</span>
+          </button>
+          <div id="auth-dropdown" style="display:none;position:absolute;top:44px;right:0;background:#0d0821;border:1px solid rgba(167,139,250,0.25);border-radius:12px;padding:6px;min-width:210px;box-shadow:0 8px 32px rgba(0,0,0,0.5);z-index:200;">
+            <div id="auth-user-email" style="padding:8px 12px 10px;font-size:11px;color:#6b7280;border-bottom:1px solid rgba(167,139,250,0.1);margin-bottom:4px;word-break:break-all;"></div>
+            <div id="auth-plan" style="display:none;padding:7px 12px 9px;border-bottom:1px solid rgba(167,139,250,0.08);margin-bottom:4px;"></div>
+            <a id="auth-goto-platform" href="https://quantexai-app.netlify.app" style="display:block;padding:9px 12px;font-size:13px;color:#c4b5fd;text-decoration:none;border-radius:8px;transition:background 0.15s;" onmouseover="this.style.background='rgba(167,139,250,0.1)'" onmouseout="this.style.background='transparent'">Open Platform →</a>
+            <button onclick="handleSignOut()" style="display:block;width:100%;text-align:left;padding:9px 12px;font-size:13px;color:#9ca3af;background:none;border:none;cursor:pointer;border-radius:8px;transition:background 0.15s;" onmouseover="this.style.background='rgba(239,68,68,0.08)';this.style.color='#fca5a5'" onmouseout="this.style.background='transparent';this.style.color='#9ca3af'">Sign out</button>
+          </div>
+        </div>
         <a href="pricing.html" class="btn btn-primary">Start Trading</a>
         <button class="mobile-menu-btn" aria-label="Menu">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -87,25 +90,25 @@
 
   <div class="glow-line"></div>
 
-  <!-- Strategy 1: EMA Trend RSI -->
+  <!-- Strategy 1: SMC -->
   <section class="section" style="background: var(--bg-primary); padding: 100px 0;">
     <div class="container">
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;">
         <div class="reveal from-left">
           <div class="label" style="margin-bottom: 20px;"><span class="dot"></span> Strategy 01</div>
-          <h2 style="margin-bottom: 16px;">EMA Trend + <span class="gradient-text-gold">RSI Pullback</span></h2>
+          <h2 style="margin-bottom: 16px;">SMC — <span class="gradient-text-gold">Smart Money Concepts</span></h2>
           <p style="margin-bottom: 24px; font-size: 0.95rem; line-height: 1.8;">
-            Classic trend-following approach. Uses EMA 50/200 crossover to identify trend direction,
-            then enters on RSI pullbacks in the direction of the trend. Filters out low-conviction setups
-            using ADX strength confirmation.
+            Tracks institutional order flow by identifying order blocks, fair value gaps, and liquidity sweeps.
+            Enters in the direction of smart money after a liquidity grab confirms market intent, avoiding
+            retail traps and positioning alongside institutional players.
           </p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
-            <span class="tag">Trend Following</span>
+            <span class="tag">Smart Money</span>
             <span class="tag">15m / 1H Timeframes</span>
-            <span class="tag">EMA 50 + EMA 200</span>
-            <span class="tag">RSI 14</span>
+            <span class="tag">Order Blocks</span>
+            <span class="tag">Liquidity Zones</span>
           </div>
-          <p style="font-size: 0.8rem; color: var(--text-muted);">Best performance in trending markets. Reduced activity during consolidation phases via ADX filter.</p>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Best performance in trending markets. Excels at identifying institutional entry zones before large directional moves.</p>
         </div>
         <div class="reveal from-right">
           <div class="feature-card" style="border-color: rgba(var(--gold-rgb), 0.15);">
@@ -142,7 +145,7 @@
     </div>
   </section>
 
-  <!-- Strategy 2: BB Squeeze -->
+  <!-- Strategy 2: Breakout -->
   <section class="section" style="padding: 100px 0;">
     <div class="container">
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;">
@@ -179,41 +182,43 @@
         </div>
         <div class="reveal from-right">
           <div class="label" style="margin-bottom: 20px;"><span class="dot"></span> Strategy 02</div>
-          <h2 style="margin-bottom: 16px;">BB Squeeze <span class="gradient-text-cyan">Breakout</span></h2>
+          <h2 style="margin-bottom: 16px;"><span class="gradient-text-cyan">Breakout</span></h2>
           <p style="margin-bottom: 24px; font-size: 0.95rem; line-height: 1.8;">
-            Detects Bollinger Band compression (squeeze) as a volatility contraction signal.
-            Enters on breakout with volume confirmation. Captures explosive moves after periods of consolidation.
+            Detects key structural breakouts above resistance or below support with volume confirmation.
+            Captures explosive directional moves as price escapes from accumulation or distribution zones,
+            riding momentum as the market commits to a new range.
           </p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
-            <span class="tag">Volatility Breakout</span>
+            <span class="tag">Structural Breakout</span>
             <span class="tag">5m / 15m Timeframes</span>
-            <span class="tag">BB 20/2</span>
-            <span class="tag">Volume Filter</span>
+            <span class="tag">Volume Confirmation</span>
+            <span class="tag">Momentum</span>
           </div>
-          <p style="font-size: 0.8rem; color: var(--text-muted);">Highest average R:R of all strategies. Lower frequency but larger moves per signal.</p>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Highest average R:R of all strategies. Lower signal frequency but larger moves per trade.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Strategy 3: RSI Hidden Divergence -->
+  <!-- Strategy 3: Trend Continuation -->
   <section class="section" style="background: var(--bg-primary); padding: 100px 0;">
     <div class="container">
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;">
         <div class="reveal from-left">
           <div class="label" style="margin-bottom: 20px;"><span class="dot"></span> Strategy 03</div>
-          <h2 style="margin-bottom: 16px;">RSI Hidden <span class="gradient-text-gold">Divergence</span></h2>
+          <h2 style="margin-bottom: 16px;">Trend <span class="gradient-text-gold">Continuation</span></h2>
           <p style="margin-bottom: 24px; font-size: 0.95rem; line-height: 1.8;">
-            Identifies hidden bullish and bearish divergences between price and RSI. These signal
-            trend continuation rather than reversal, catching high-probability entries at pullback exhaustion points.
+            Identifies high-probability pullbacks within established trends. Enters on momentum resumption
+            after corrective phases, confirmed by structure and momentum alignment across multiple timeframes.
+            Filters out counter-trend noise to keep only high-conviction continuation setups.
           </p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
-            <span class="tag">Divergence</span>
+            <span class="tag">Trend Following</span>
             <span class="tag">15m / 1H Timeframes</span>
-            <span class="tag">RSI 14</span>
-            <span class="tag">Swing Detection</span>
+            <span class="tag">Pullback Entry</span>
+            <span class="tag">Structure Confirmation</span>
           </div>
-          <p style="font-size: 0.8rem; color: var(--text-muted);">Most effective when combined with trend confirmation from EMA Trend strategy.</p>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Most reliable in strong trending conditions. Works best alongside SMC for directional bias.</p>
         </div>
         <div class="reveal from-right">
           <div class="feature-card" style="border-color: rgba(var(--gold-rgb), 0.15);">
@@ -250,7 +255,7 @@
     </div>
   </section>
 
-  <!-- Strategy 4: VWAP Mean Reversion -->
+  <!-- Strategy 4: Supply & Demand -->
   <section class="section" style="padding: 100px 0;">
     <div class="container">
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;">
@@ -287,41 +292,43 @@
         </div>
         <div class="reveal from-right">
           <div class="label" style="margin-bottom: 20px;"><span class="dot"></span> Strategy 04</div>
-          <h2 style="margin-bottom: 16px;">VWAP Mean <span class="gradient-text-cyan">Reversion</span></h2>
+          <h2 style="margin-bottom: 16px;">Supply &amp; <span class="gradient-text-cyan">Demand</span></h2>
           <p style="margin-bottom: 24px; font-size: 0.95rem; line-height: 1.8;">
-            Intraday mean reversion toward VWAP with session-aware entries. Identifies overextension
-            from VWAP using standard deviation bands, enters on reversal candlestick patterns.
+            Maps key supply and demand zones where institutional orders cluster. Enters when price
+            returns to unmitigated zones, capturing the high-probability reversals that follow institutional
+            repositioning. Zone strength is scored by the speed and distance of the originating move.
           </p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
-            <span class="tag">Mean Reversion</span>
-            <span class="tag">5m Timeframe</span>
-            <span class="tag">VWAP + Bands</span>
-            <span class="tag">Session Filter</span>
+            <span class="tag">Supply &amp; Demand Zones</span>
+            <span class="tag">5m / 15m Timeframes</span>
+            <span class="tag">Zone Mitigation</span>
+            <span class="tag">Reversal</span>
           </div>
-          <p style="font-size: 0.8rem; color: var(--text-muted);">Highest signal frequency. Best during NY session open (9:30-11:00 ET). Lowest max drawdown.</p>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Highest signal frequency. Especially effective during the NY session open. Lowest max drawdown.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Strategy 5: MACD Confluence -->
+  <!-- Strategy 5: News & Sentiment -->
   <section class="section" style="background: var(--bg-primary); padding: 100px 0;">
     <div class="container">
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;">
         <div class="reveal from-left">
           <div class="label" style="margin-bottom: 20px;"><span class="dot"></span> Strategy 05</div>
-          <h2 style="margin-bottom: 16px;">MTF MACD <span class="gradient-text-gold">Confluence</span></h2>
+          <h2 style="margin-bottom: 16px;">News &amp; <span class="gradient-text-gold">Sentiment</span></h2>
           <p style="margin-bottom: 24px; font-size: 0.95rem; line-height: 1.8;">
-            Multi-timeframe MACD alignment across 5m, 15m, and 1H. Only enters when all three timeframes
-            agree on direction. Confluence scoring weights higher timeframes more heavily.
+            Combines scheduled economic event analysis with real-time market sentiment data to identify
+            directional bias before and after high-impact catalysts. Captures post-news momentum with
+            controlled risk, avoiding uncertain setups without a clear directional edge.
           </p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
-            <span class="tag">Multi-Timeframe</span>
-            <span class="tag">5m / 15m / 1H</span>
-            <span class="tag">MACD 12/26/9</span>
-            <span class="tag">Confluence Score</span>
+            <span class="tag">Event-Driven</span>
+            <span class="tag">Fundamental + Technical</span>
+            <span class="tag">Sentiment Analysis</span>
+            <span class="tag">News Catalyst</span>
           </div>
-          <p style="font-size: 0.8rem; color: var(--text-muted);">Most consistent strategy across market conditions. Moderate frequency with high conviction signals.</p>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Most consistent around high-volatility news events. Avoids trading into unknown catalysts without directional bias.</p>
         </div>
         <div class="reveal from-right">
           <div class="feature-card" style="border-color: rgba(var(--gold-rgb), 0.15);">
@@ -419,14 +426,12 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <a href="index.html" class="nav-logo">
-            <img src="images/logo.png" class="logo-mark" alt="Quantex AI" style="border-radius:6px;object-fit:contain;">
+            <img src="images/logo.png?v=2" class="logo-mark" alt="Quantex AI" style="border-radius:6px;object-fit:contain;">
             Quantex AI
           </a>
-          <p style="margin-top: 12px;">Algorithmic trading signals for NQ futures. Built with institutional-grade strategies and real-time risk management.</p>
+          <p style="margin-top: 12px;">Algorithmic trading signals across Futures, Forex pairs, and major Indices. Built with institutional-grade strategies and real-time risk management.</p>
         </div>
         <div class="footer-col"><h5>Product</h5><ul><li><a href="features.html">Strategies</a></li><li><a href="results.html">Results</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
-        <div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About</a></li><li><a href="#">Blog</a></li><li><a href="#">Contact</a></li></ul></div>
-        <div class="footer-col"><h5>Legal</h5><ul><li><a href="#">Terms of Service</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Risk Disclosure</a></li></ul></div>
       </div>
       <div class="footer-bottom">
         <span>2026 Quantex AI. All rights reserved.</span>
@@ -439,5 +444,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
   <script src="js/main.js?v=4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/auth.js"></script>
 </body>
 </html>

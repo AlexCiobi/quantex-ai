@@ -14,11 +14,11 @@ import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import AuthCallback from './pages/AuthCallback'
 import NoSubscriptionPage from './pages/NoSubscriptionPage'
+import Pricing from './pages/Pricing'
 import Dashboard from './pages/Dashboard'
 import LiveAnalysis from './pages/LiveAnalysis'
 import Backtesting from './pages/Backtesting'
 import SignalHistory from './pages/SignalHistory'
-import BrokerManagement from './pages/BrokerManagement'
 import Settings from './pages/Settings'
 import { useWebSocket } from './hooks/useWebSocket'
 
@@ -36,16 +36,18 @@ function AppInner() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-bg">
+    <div className="flex flex-col h-screen overflow-hidden bg-bg app-shell">
+      {/* Galaxy stars fixed background */}
+      <div className="stars-layer" />
       {/* Tablet hamburger bar */}
-      <div className="hidden md:flex lg:hidden items-center h-[44px] bg-surface border-b border-border px-4 shrink-0">
+      <div className="hidden md:flex lg:hidden items-center h-[44px] px-4 shrink-0" style={{ background: 'rgba(13,8,33,0.9)', backdropFilter: 'blur(12px)', borderBottom: '1px solid rgba(167,139,250,0.1)' }}>
         <button
           onClick={() => setMobileMenuOpen(o => !o)}
           className="text-text-secondary hover:text-text-primary p-1"
         >
           {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
         </button>
-        <span className="ml-3 font-semibold text-[14px] text-text-primary tracking-wide">Quantex AI</span>
+        <span className="ml-3 font-semibold text-[14px] text-text-primary tracking-wide">Quantex AI — Signals</span>
       </div>
 
       {/* Tablet slide-out */}
@@ -55,7 +57,8 @@ function AppInner() {
           onClick={() => setMobileMenuOpen(false)}
         >
           <nav
-            className="w-[220px] h-full bg-surface border-r border-border py-3 flex flex-col gap-0.5"
+            className="w-[220px] h-full py-3 flex flex-col gap-0.5"
+            style={{ background: 'rgba(13,8,33,0.95)', backdropFilter: 'blur(12px)', borderRight: '1px solid rgba(167,139,250,0.1)' }}
             onClick={e => e.stopPropagation()}
           >
             {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
@@ -64,15 +67,16 @@ function AppInner() {
                 to={to}
                 end={end}
                 onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) => clsx(
-                  'flex items-center gap-3 h-10 px-4 transition-all duration-150 relative',
-                  isActive ? 'text-accent bg-accent-dim' : 'text-text-secondary hover:text-text-primary hover:bg-surface-2',
-                )}
+                className="flex items-center gap-3 h-10 px-4 transition-all duration-150 relative"
+                style={({ isActive }: { isActive: boolean }) => ({
+                  color: isActive ? '#a78bfa' : '#c4b5fd',
+                  background: isActive ? 'rgba(167,139,250,0.1)' : undefined,
+                  borderLeft: isActive ? '2px solid #a78bfa' : '2px solid transparent',
+                })}
               >
                 {({ isActive }) => (
                   <>
-                    {isActive && <div className="absolute left-0 top-1 bottom-1 w-[2px] bg-accent rounded-r" />}
-                    <Icon size={18} className="shrink-0" />
+                    <Icon size={18} className="shrink-0" style={isActive ? { filter: 'drop-shadow(0 0 6px rgba(167,139,250,0.6))' } : { opacity: 0.6 }} />
                     <span className="text-[13px] font-medium whitespace-nowrap">{label}</span>
                   </>
                 )}
@@ -88,9 +92,10 @@ function AppInner() {
         {/* Desktop sidebar */}
         <nav
           className={clsx(
-            'hidden lg:flex bg-surface border-r border-border flex-col py-3 gap-0.5 shrink-0 transition-all duration-150 overflow-hidden',
+            'hidden lg:flex flex-col py-3 gap-0.5 shrink-0 transition-all duration-150 overflow-hidden',
             sidebarExpanded ? 'w-[220px]' : 'w-[56px]',
           )}
+          style={{ background: 'rgba(13,8,33,0.9)', backdropFilter: 'blur(12px)', borderRight: '1px solid rgba(167,139,250,0.1)' }}
           onMouseEnter={() => setSidebarExpanded(true)}
           onMouseLeave={() => setSidebarExpanded(false)}
         >
@@ -100,15 +105,16 @@ function AppInner() {
               to={to}
               end={end}
               title={!sidebarExpanded ? label : undefined}
-              className={({ isActive }) => clsx(
-                'flex items-center gap-3 h-10 px-4 transition-all duration-150 relative',
-                isActive ? 'text-accent bg-accent-dim' : 'text-text-secondary hover:text-text-primary hover:bg-surface-2',
-              )}
+              className="flex items-center gap-3 h-10 px-4 transition-all duration-150 relative"
+              style={({ isActive }: { isActive: boolean }) => ({
+                color: isActive ? '#a78bfa' : '#c4b5fd',
+                background: isActive ? 'rgba(167,139,250,0.1)' : undefined,
+                borderLeft: isActive ? '2px solid #a78bfa' : '2px solid transparent',
+              })}
             >
               {({ isActive }) => (
                 <>
-                  {isActive && <div className="absolute left-0 top-1 bottom-1 w-[2px] bg-accent rounded-r" />}
-                  <Icon size={18} className="shrink-0" />
+                  <Icon size={18} className="shrink-0" style={isActive ? { filter: 'drop-shadow(0 0 6px rgba(167,139,250,0.6))' } : { opacity: 0.6 }} />
                   {sidebarExpanded && <span className="text-[13px] font-medium whitespace-nowrap">{label}</span>}
                 </>
               )}
@@ -123,7 +129,6 @@ function AppInner() {
             <Route path="/live"      element={<ProtectedRoute><LiveAnalysis /></ProtectedRoute>} />
             <Route path="/backtest"  element={<ProtectedRoute><Backtesting /></ProtectedRoute>} />
             <Route path="/signals"   element={<ProtectedRoute><SignalHistory /></ProtectedRoute>} />
-            <Route path="/brokers"   element={<ProtectedRoute><BrokerManagement /></ProtectedRoute>} />
             <Route path="/settings"  element={<ProtectedRoute><Settings /></ProtectedRoute>} />
           </Routes>
         </main>
@@ -136,7 +141,9 @@ function AppInner() {
             key={to}
             to={to}
             end={end}
-            className={({ isActive }) => clsx(isActive && 'active')}
+            style={({ isActive }: { isActive: boolean }) => ({
+              color: isActive ? '#a78bfa' : '#6b7280',
+            })}
           >
             <Icon size={20} />
             <span>{label}</span>
@@ -158,6 +165,7 @@ export default function App() {
           <Route path="/signup"          element={<SignupPage />} />
           <Route path="/auth/callback"   element={<AuthCallback />} />
           <Route path="/no-subscription" element={<NoSubscriptionPage />} />
+          <Route path="/pricing"          element={<Pricing />} />
           {/* Protected app shell */}
           <Route path="/*" element={<AppInner />} />
         </Routes>

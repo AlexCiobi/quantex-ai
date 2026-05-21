@@ -172,9 +172,6 @@ export default function Settings() {
     htf_tf: '1D',
     min_confluences: 2,
     news_sensitivity: 'HIGH',
-    ibkr_host: '127.0.0.1',
-    ibkr_port: 7497,
-    paper_mode: true,
     sound_alerts: true,
     anthropic_api_key: '',
     finnhub_api_key: '',
@@ -236,24 +233,6 @@ export default function Settings() {
           <label className="flex items-center gap-2 cursor-pointer mt-1">
             <input type="checkbox" checked={form.sound_alerts} onChange={set('sound_alerts')} className="w-4 h-4 accent-accent" />
             <span className="text-sm text-text-secondary">{form.sound_alerts ? 'Enabled' : 'Disabled'}</span>
-          </label>
-        </Field>
-      </Section>
-
-      {/* IBKR */}
-      <Section title="Interactive Brokers Connection">
-        <Field label="TWS/Gateway Host" hint="Default: 127.0.0.1">
-          <input type="text" value={form.ibkr_host} onChange={set('ibkr_host')} className={inputClass} />
-        </Field>
-        <Field label="Port" hint="Paper TWS: 7497 | Live TWS: 7496 | Paper GW: 4002 | Live GW: 4001">
-          <input type="number" value={form.ibkr_port} onChange={set('ibkr_port')} className={inputClass} />
-        </Field>
-        <Field label="Paper Trading Mode">
-          <label className="flex items-center gap-2 cursor-pointer mt-1">
-            <input type="checkbox" checked={form.paper_mode} onChange={set('paper_mode')} className="w-4 h-4 accent-accent" />
-            <span className={`text-sm font-semibold ${form.paper_mode ? 'text-warn' : 'text-bear'}`}>
-              {form.paper_mode ? 'PAPER MODE — No real money' : 'LIVE MODE — Real money!'}
-            </span>
           </label>
         </Field>
       </Section>

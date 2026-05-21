@@ -16,11 +16,18 @@ export const getCandles = (symbol = 'NQ1!', timeframe = '5m', nBars = 500) =>
 export const getCurrentPrice = () => api.get('/api/market/price')
 export const getCurrentSession = () => api.get('/api/market/session')
 
-// ── Live ──────────────────────────────────────────────────────────────────────
+// ── Live (legacy SMC-only) ────────────────────────────────────────────────────
 export const startLiveAnalysis = () => api.post('/api/live/start')
 export const stopLiveAnalysis  = () => api.post('/api/live/stop')
 export const getLiveState      = () => api.get('/api/live/state')
 export const getLiveSignals    = (limit = 20) => api.get('/api/live/signals', { params: { limit } })
+
+// ── Live (multi-strategy) ─────────────────────────────────────────────────────
+export const getLiveSignalHistory = (limit = 50) =>
+  api.get('/live/signals/history', { params: { limit } })
+
+export const saveLiveConfig = (clientId: string, config: object) =>
+  api.post('/live/config', config, { params: { client_id: clientId } })
 
 // ── News ──────────────────────────────────────────────────────────────────────
 export const getNewsHeadlines    = (limit = 20) => api.get('/api/news/headlines', { params: { limit } })
@@ -67,15 +74,6 @@ export const uploadCsv = (file: File, role: 'ltf' | 'htf') => {
 }
 export const clearCsv    = (role: 'ltf' | 'htf') => api.delete('/api/backtest/upload-csv', { params: { role } })
 export const getCsvStatus = () => api.get('/api/backtest/csv-status')
-
-// ── IBKR ──────────────────────────────────────────────────────────────────────
-export const getIBKRStatus  = () => api.get('/api/ibkr/status')
-export const connectIBKR    = (params?: object) => api.post('/api/ibkr/connect', null, { params })
-export const disconnectIBKR = () => api.post('/api/ibkr/disconnect')
-export const getIBKRPositions = () => api.get('/api/ibkr/positions')
-export const getIBKROrders    = () => api.get('/api/ibkr/orders')
-export const placeOrder       = (signalId: string) => api.post('/api/ibkr/order/place', null, { params: { signal_id: signalId } })
-export const closePosition    = () => api.post('/api/ibkr/position/close')
 
 // ── Settings ──────────────────────────────────────────────────────────────────
 export const getSettings    = () => api.get('/api/settings')

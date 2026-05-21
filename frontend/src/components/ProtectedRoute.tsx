@@ -4,12 +4,12 @@ import { useAuth } from '../contexts/AuthContext'
 const Spinner = () => (
   <div style={{
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    height: '100vh', background: '#0A0B0E',
+    height: '100vh', background: '#04020f',
   }}>
     <div style={{
       width: '32px', height: '32px',
       border: '3px solid rgba(255,255,255,0.06)',
-      borderTop: '3px solid #00C896',
+      borderTop: '3px solid #a78bfa',
       borderRadius: '50%',
       animation: 'spin 0.8s linear infinite',
     }} />

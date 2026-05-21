@@ -1,11 +1,10 @@
-"""Smart Money Concepts (SMC) strategy — liquidity sweep + MSS + BOS + confluences."""
+"""Smart Money Concepts (SMC) strategy — liquidity sweep + BOS + confluences."""
 
 from __future__ import annotations
 
 from datetime import datetime
 from typing import List
 
-import numpy as np
 import pandas as pd
 
 from strategies.base import BaseStrategy
@@ -18,9 +17,10 @@ class SMCStrategy(BaseStrategy):
     def default_config(cls) -> dict:
         return {
             "swing_lookback": 10,
+            "sweep_lookback": 5,   # candles to look back for the liquidity sweep
             "fvg_min_gap_atr": 0.3,
             "ob_lookback": 5,
-            "min_confluence": 2,
+            "min_confluence": 1,   # 1 of: FVG, OB, momentum
             "atr_period": 14,
             "sl_atr_mult": 1.0,
         }
@@ -29,10 +29,6 @@ class SMCStrategy(BaseStrategy):
         cfg = self.config
         df = df.copy()
         df["atr"] = self._atr(df, cfg["atr_period"])
-
-        lookback = cfg["swing_lookback"]
-        df["swing_low"] = df["low"].rolling(lookback, min_periods=lookback).min().shift(1)
-        df["swing_high"] = df["high"].rolling(lookback, min_periods=lookback).max().shift(1)
         return df
 
     def generate_signals(self, df: pd.DataFrame) -> List[Signal]:
@@ -40,131 +36,110 @@ class SMCStrategy(BaseStrategy):
         cfg = self.config
         signals: List[Signal] = []
 
-        if len(df) < cfg["swing_lookback"] + cfg["atr_period"] + 5:
+        min_rows = cfg["swing_lookback"] + cfg.get("sweep_lookback", 5) + cfg["atr_period"] + 5
+        if len(df) < min_rows:
             return signals
 
-        # Vectorise detection helpers — then iterate only over candidate rows
-        prev_close = df["close"].shift(1)
-        prev_high = df["high"].shift(1)
-        prev_low = df["low"].shift(1)
-
-        for direction in ("LONG", "SHORT"):
-            signals.extend(self._scan_direction(df, direction, cfg, prev_close, prev_high, prev_low))
-
-        return signals
-
-    def _scan_direction(
-        self,
-        df: pd.DataFrame,
-        direction: str,
-        cfg: dict,
-        prev_close: pd.Series,
-        prev_high: pd.Series,
-        prev_low: pd.Series,
-    ) -> List[Signal]:
-        signals: List[Signal] = []
-        lookback = cfg["swing_lookback"]
-        n = len(df)
-
-        for i in range(lookback + 5, n):
+        for i in range(min_rows, len(df)):
             atr_val = df["atr"].iat[i]
             if pd.isna(atr_val) or atr_val <= 0:
                 continue
 
-            if direction == "LONG":
-                sig = self._check_long(df, i, cfg, atr_val)
-            else:
-                sig = self._check_short(df, i, cfg, atr_val)
+            sig = self._check_long(df, i, cfg, atr_val)
+            if sig is not None:
+                signals.append(sig)
+                continue  # one signal per candle
 
+            sig = self._check_short(df, i, cfg, atr_val)
             if sig is not None:
                 signals.append(sig)
 
         return signals
 
     # ------------------------------------------------------------------
-    # LONG
+    # LONG: sweep below swing_low in recent candles + BOS above swing_high now
     # ------------------------------------------------------------------
 
     def _check_long(self, df: pd.DataFrame, i: int, cfg: dict, atr: float) -> Signal | None:
-        lookback = cfg["swing_lookback"]
-        # Swing range from lookback window EXCLUDING the MSS candle (i-1)
-        window = df.iloc[max(0, i - lookback): i - 1]
-        if len(window) < 2:
+        swing_lb = cfg["swing_lookback"]
+        sweep_lb = cfg.get("sweep_lookback", 5)
+
+        # 1. Older window defines structure (swing range)
+        struct_start = max(0, i - swing_lb - sweep_lb)
+        struct_end   = i - sweep_lb
+        if struct_end - struct_start < 3:
             return None
 
-        swing_low = window["low"].min()
-        swing_high = window["high"].max()
+        structure  = df.iloc[struct_start:struct_end]
+        swing_low  = structure["low"].min()
+        swing_high = structure["high"].max()
 
-        # Step 1 — Liquidity sweep: wick below swing low, close above
-        cur_low = df["low"].iat[i]
+        if swing_high - swing_low < atr * 0.3:
+            return None
+
+        # 2. Liquidity sweep in recent candles (before current)
+        sweep_win = df.iloc[max(0, i - sweep_lb): i]
+        sweep_found = any(
+            row["low"] < swing_low and row["close"] > swing_low
+            for _, row in sweep_win.iterrows()
+        )
+        if not sweep_found:
+            return None
+
+        # 3. BOS: current candle closes above swing high
         cur_close = df["close"].iat[i]
-        if not (cur_low < swing_low and cur_close > swing_low):
+        cur_open  = df["open"].iat[i]
+
+        if cur_close <= swing_high:
             return None
 
-        # Step 2 — MSS: previous candle closed above most-recent swing high
-        prev_close_val = df["close"].iat[i - 1]
-        if not (prev_close_val > swing_high):
-            return None
-
-        # Step 3 — BOS: current close above swing high (confirms)
-        if not (cur_close > swing_high):
-            return None
-
-        # Step 4 — Confluences
+        # 4. Confluences
         confluences = 0
         reasons: list[str] = []
 
-        # a) Bullish FVG
-        fvg_entry = None
+        # a) Bullish FVG between candle[i-2] high and candle[i] low
         if i >= 2:
-            gap_low = df["high"].iat[i - 2]
+            gap_low  = df["high"].iat[i - 2]
             gap_high = df["low"].iat[i]
-            gap_size = gap_high - gap_low
-            if gap_size > cfg["fvg_min_gap_atr"] * atr:
+            if gap_high > gap_low and (gap_high - gap_low) > cfg["fvg_min_gap_atr"] * atr:
                 confluences += 1
-                fvg_entry = (gap_low + gap_high) / 2
-                reasons.append(f"Bullish FVG ({gap_low:.2f}-{gap_high:.2f})")
+                reasons.append("Bullish FVG")
 
-        # b) Order Block
-        ob_entry = None
+        # b) Most recent bearish candle in ob_lookback acts as demand OB
         ob_low = None
         ob_start = max(0, i - cfg["ob_lookback"])
         for j in range(i - 1, ob_start - 1, -1):
-            if df["close"].iat[j] < df["open"].iat[j]:  # bearish candle
-                ob_high = df["high"].iat[j]
-                ob_low_j = df["low"].iat[j]
-                if cur_close >= ob_low_j and cur_low <= ob_high:
-                    confluences += 1
-                    ob_entry = (ob_high + ob_low_j) / 2
-                    ob_low = ob_low_j
-                    reasons.append(f"Bullish OB ({ob_low_j:.2f}-{ob_high:.2f})")
-                    break
+            if df["close"].iat[j] < df["open"].iat[j]:
+                ob_high_j = df["high"].iat[j]
+                ob_low_j  = df["low"].iat[j]
+                confluences += 1
+                ob_low = ob_low_j
+                reasons.append(f"Bullish OB ({ob_low_j:.2f}-{ob_high_j:.2f})")
+                break
 
-        # c) Discount zone
-        swing_range = swing_high - swing_low
-        mid_point = swing_low + swing_range * 0.5
-        if cur_close < mid_point:
+        # c) Bullish momentum
+        if cur_close > cur_open:
             confluences += 1
-            reasons.append(f"Discount zone (price {cur_close:.2f} < midpoint {mid_point:.2f})")
+            reasons.append("Bullish momentum")
 
         if confluences < cfg["min_confluence"]:
             return None
 
-        # Step 5 — Entry
-        entry = fvg_entry if fvg_entry is not None else (ob_entry if ob_entry is not None else cur_close)
+        # 5. Entry, SL, TP
+        entry    = cur_close
+        sl_base  = ob_low if ob_low is not None else swing_low
+        sl       = sl_base - cfg["sl_atr_mult"] * atr
 
-        # Step 6 — SL
-        sl_base = ob_low if ob_low is not None else swing_low
-        sl = sl_base - cfg["sl_atr_mult"] * atr
+        if entry <= sl:
+            return None
 
-        # Step 7 — Score & targets
         score = min(40 + 20 * confluences, 100)
         tp1, tp2, tp3 = self._rr_targets(entry, sl)
 
         reason = (
             f"Liquidity sweep below {swing_low:.2f}, "
-            f"MSS above {swing_high:.2f}, BOS confirmed. "
-            f"Confluences: {', '.join(reasons)}."
+            f"BOS above {swing_high:.2f}. "
+            f"Confluences: {', '.join(reasons) if reasons else 'none'}."
         )
 
         ts = df["timestamp"].iat[i] if "timestamp" in df.columns else datetime.utcnow()
@@ -185,85 +160,87 @@ class SMCStrategy(BaseStrategy):
         )
 
     # ------------------------------------------------------------------
-    # SHORT (mirror of LONG)
+    # SHORT: sweep above swing_high in recent candles + BOS below swing_low now
     # ------------------------------------------------------------------
 
     def _check_short(self, df: pd.DataFrame, i: int, cfg: dict, atr: float) -> Signal | None:
-        lookback = cfg["swing_lookback"]
-        # Exclude MSS candle (i-1) from swing calculation
-        window = df.iloc[max(0, i - lookback): i - 1]
-        if len(window) < 2:
+        swing_lb = cfg["swing_lookback"]
+        sweep_lb = cfg.get("sweep_lookback", 5)
+
+        struct_start = max(0, i - swing_lb - sweep_lb)
+        struct_end   = i - sweep_lb
+        if struct_end - struct_start < 3:
             return None
 
-        swing_low = window["low"].min()
-        swing_high = window["high"].max()
+        structure  = df.iloc[struct_start:struct_end]
+        swing_low  = structure["low"].min()
+        swing_high = structure["high"].max()
 
-        # Step 1 — Liquidity sweep above swing high
-        cur_high = df["high"].iat[i]
+        if swing_high - swing_low < atr * 0.3:
+            return None
+
+        # 2. Liquidity sweep above swing_high in recent candles
+        sweep_win = df.iloc[max(0, i - sweep_lb): i]
+        sweep_found = any(
+            row["high"] > swing_high and row["close"] < swing_high
+            for _, row in sweep_win.iterrows()
+        )
+        if not sweep_found:
+            return None
+
+        # 3. BOS: current candle closes below swing low
         cur_close = df["close"].iat[i]
-        if not (cur_high > swing_high and cur_close < swing_high):
+        cur_open  = df["open"].iat[i]
+
+        if cur_close >= swing_low:
             return None
 
-        # Step 2 — MSS: prev candle closed below swing low
-        prev_close_val = df["close"].iat[i - 1]
-        if not (prev_close_val < swing_low):
-            return None
-
-        # Step 3 — BOS
-        if not (cur_close < swing_low):
-            return None
-
-        # Step 4 — Confluences
+        # 4. Confluences
         confluences = 0
         reasons: list[str] = []
 
-        # a) Bearish FVG
-        fvg_entry = None
+        # a) Bearish FVG between candle[i-2] low and candle[i] high
         if i >= 2:
             gap_high = df["low"].iat[i - 2]
-            gap_low = df["high"].iat[i]
-            gap_size = gap_high - gap_low
-            if gap_size > cfg["fvg_min_gap_atr"] * atr:
+            gap_low  = df["high"].iat[i]
+            if gap_high > gap_low and (gap_high - gap_low) > cfg["fvg_min_gap_atr"] * atr:
                 confluences += 1
-                fvg_entry = (gap_low + gap_high) / 2
-                reasons.append(f"Bearish FVG ({gap_low:.2f}-{gap_high:.2f})")
+                reasons.append("Bearish FVG")
 
-        # b) Order Block (bullish candle before bearish impulse)
-        ob_entry = None
+        # b) Most recent bullish candle in ob_lookback acts as supply OB
         ob_high = None
         ob_start = max(0, i - cfg["ob_lookback"])
         for j in range(i - 1, ob_start - 1, -1):
-            if df["close"].iat[j] > df["open"].iat[j]:  # bullish candle
+            if df["close"].iat[j] > df["open"].iat[j]:
                 ob_high_j = df["high"].iat[j]
-                ob_low_j = df["low"].iat[j]
-                if cur_close <= ob_high_j and cur_high >= ob_low_j:
-                    confluences += 1
-                    ob_entry = (ob_high_j + ob_low_j) / 2
-                    ob_high = ob_high_j
-                    reasons.append(f"Bearish OB ({ob_low_j:.2f}-{ob_high_j:.2f})")
-                    break
+                ob_low_j  = df["low"].iat[j]
+                confluences += 1
+                ob_high = ob_high_j
+                reasons.append(f"Bearish OB ({ob_low_j:.2f}-{ob_high_j:.2f})")
+                break
 
-        # c) Premium zone
-        swing_range = swing_high - swing_low
-        mid_point = swing_low + swing_range * 0.5
-        if cur_close > mid_point:
+        # c) Bearish momentum
+        if cur_close < cur_open:
             confluences += 1
-            reasons.append(f"Premium zone (price {cur_close:.2f} > midpoint {mid_point:.2f})")
+            reasons.append("Bearish momentum")
 
         if confluences < cfg["min_confluence"]:
             return None
 
-        entry = fvg_entry if fvg_entry is not None else (ob_entry if ob_entry is not None else cur_close)
+        entry   = cur_close
         sl_base = ob_high if ob_high is not None else swing_high
-        sl = sl_base + cfg["sl_atr_mult"] * atr
+        sl      = sl_base + cfg["sl_atr_mult"] * atr
+
+        if sl <= entry:
+            return None
 
         score = min(40 + 20 * confluences, 100)
         tp1, tp2, tp3 = self._rr_targets(entry, sl)
 
         reason = (
             f"Liquidity sweep above {swing_high:.2f}, "
-            f"MSS below {swing_low:.2f}, BOS confirmed. "
-            f"Confluences: {', '.join(reasons)}."
+            f"BOS below {swing_low:.2f}. "
+            f"Confluences: {', '.join(reasons) if reasons else 'none'}."
         )
 
         ts = df["timestamp"].iat[i] if "timestamp" in df.columns else datetime.utcnow()

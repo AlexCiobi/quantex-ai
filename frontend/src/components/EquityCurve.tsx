@@ -18,8 +18,8 @@ export default function EquityCurve({ data, initialEquity, height = 160 }: Equit
       width: container.clientWidth,
       height,
       layout: {
-        background: { color: '#111318' },
-        textColor: '#4B5563',
+        background: { color: '#0d0821' },
+        textColor: '#6b7280',
         fontSize: 10,
         fontFamily: 'JetBrains Mono, monospace',
       },
@@ -37,9 +37,9 @@ export default function EquityCurve({ data, initialEquity, height = 160 }: Equit
     })
 
     const series = chart.addAreaSeries({
-      lineColor: '#00C896',
-      topColor: 'rgba(0,200,150,0.15)',
-      bottomColor: 'rgba(0,200,150,0.0)',
+      lineColor: '#a78bfa',
+      topColor: 'rgba(167,139,250,0.2)',
+      bottomColor: 'rgba(167,139,250,0.0)',
       lineWidth: 2,
     })
 

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type {
-  TradeSignal, IBKRStatus, IBKRPosition, NewsHeadline,
+  TradeSignal, NewsHeadline,
   EconomicEvent, SetupState, BacktestResult, StrategyOrAll,
 } from '../types'
 
@@ -30,11 +30,6 @@ interface AppState {
   activeSignal: TradeSignal | null
   wsConnected: boolean
 
-  // IBKR
-  ibkrStatus: IBKRStatus
-  ibkrPositions: IBKRPosition[]
-  accountPnl: Record<string, number>
-
   // News
   headlines: NewsHeadline[]
   economicEvents: EconomicEvent[]
@@ -59,9 +54,6 @@ interface AppState {
   setSetupState: (state: SetupState) => void
   setActiveSignal: (signal: TradeSignal | null) => void
   setWsConnected: (connected: boolean) => void
-  setIBKRStatus: (status: IBKRStatus) => void
-  setIBKRPositions: (positions: IBKRPosition[]) => void
-  setAccountPnl: (pnl: Record<string, number>) => void
   setHeadlines: (headlines: NewsHeadline[]) => void
   setEconomicEvents: (events: EconomicEvent[], minutesToNext: number | null) => void
   setBacktestRunId: (id: string | null) => void
@@ -82,9 +74,6 @@ export const useAppStore = create<AppState>((set) => ({
   setupState: 'WAITING_FOR_SWEEP',
   activeSignal: null,
   wsConnected: false,
-  ibkrStatus: { connected: false, paper_mode: true, host: '127.0.0.1', port: 7497 },
-  ibkrPositions: [],
-  accountPnl: {},
   headlines: [],
   economicEvents: [],
   minutesToNextNews: null,
@@ -102,9 +91,6 @@ export const useAppStore = create<AppState>((set) => ({
   setSetupState: (state) => set({ setupState: state }),
   setActiveSignal: (signal) => set({ activeSignal: signal }),
   setWsConnected: (connected) => set({ wsConnected: connected }),
-  setIBKRStatus: (status) => set({ ibkrStatus: status }),
-  setIBKRPositions: (positions) => set({ ibkrPositions: positions }),
-  setAccountPnl: (pnl) => set({ accountPnl: pnl }),
   setHeadlines: (headlines) => set({ headlines }),
   setEconomicEvents: (events, minutesToNext) => set({ economicEvents: events, minutesToNextNews: minutesToNext }),
   setBacktestRunId: (id) => set({ backtestRunId: id }),

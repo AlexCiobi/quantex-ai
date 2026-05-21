@@ -410,7 +410,12 @@ def detect_htf_poi_alignment(
     min_alignment_pct: float = 50.0,
 ) -> Optional[HTFPOIAlignment]:
     """
-    Check if the LTF entry zone overlaps with any HTF POI by at least 50%.
+    Check if the LTF entry zone meaningfully overlaps with an HTF POI.
+
+    Uses geometric mean of overlap-relative-to-LTF and overlap-relative-to-HTF.
+    This prevents huge HTF zones (e.g. 200-pt daily FVG) from trivially giving
+    100% alignment with a tiny 5m FVG, which was causing HTF_POI to be always
+    active and making the min_confluences filter ineffective.
     """
     ltf_range = ltf_entry_high - ltf_entry_low
     if ltf_range <= 0:
@@ -425,7 +430,14 @@ def detect_htf_poi_alignment(
         if overlap_high <= overlap_low:
             return 0.0
         overlap = overlap_high - overlap_low
-        return (overlap / ltf_range) * 100
+        htf_range = zone_high - zone_low
+        if htf_range <= 0:
+            return 0.0
+        pct_of_ltf = (overlap / ltf_range) * 100
+        pct_of_htf = (overlap / htf_range) * 100
+        # Geometric mean: both zones must meaningfully contain each other.
+        # A tiny LTF zone inside a giant HTF zone scores poorly here (low pct_of_htf).
+        return (pct_of_ltf * pct_of_htf) ** 0.5
 
     # Check HTF FVGs
     for fvg in htf_fvgs:

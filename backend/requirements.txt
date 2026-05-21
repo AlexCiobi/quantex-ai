@@ -31,6 +31,9 @@ aiohttp>=3.9.5
 # News
 finnhub-python>=2.4.20
 
+# Payments
+stripe>=10.0.0
+
 # Utilities
 python-dotenv>=1.0.1
 pydantic>=2.7.1

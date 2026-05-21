@@ -36,8 +36,8 @@ export default function Chart({
       width: container.clientWidth,
       height,
       layout: {
-        background: { color: '#0A0B0E' },
-        textColor: '#8B92A5',
+        background: { color: '#04020f' },
+        textColor: '#6b7280',
         fontSize: 11,
         fontFamily: 'JetBrains Mono, monospace',
       },
@@ -47,12 +47,12 @@ export default function Chart({
       },
       crosshair: {
         mode: CrosshairMode.Normal,
-        vertLine: { color: '#00C896', labelBackgroundColor: '#00C896' },
-        horzLine: { color: '#00C896', labelBackgroundColor: '#00C896' },
+        vertLine: { color: '#a78bfa', labelBackgroundColor: '#a78bfa' },
+        horzLine: { color: '#a78bfa', labelBackgroundColor: '#a78bfa' },
       },
       rightPriceScale: {
-        borderColor: 'rgba(255,255,255,0.07)',
-        textColor: '#8B92A5',
+        borderColor: 'rgba(167,139,250,0.1)',
+        textColor: '#6b7280',
       },
       timeScale: {
         borderColor: 'rgba(255,255,255,0.07)',
@@ -63,12 +63,12 @@ export default function Chart({
     })
 
     const candleSeries = chart.addCandlestickSeries({
-      upColor: '#00C896',
-      downColor: '#FF4560',
-      borderUpColor: '#00C896',
-      borderDownColor: '#FF4560',
-      wickUpColor: '#00C896',
-      wickDownColor: '#FF4560',
+      upColor: '#38bdf8',
+      downColor: '#f87171',
+      borderUpColor: '#38bdf8',
+      borderDownColor: '#f87171',
+      wickUpColor: '#38bdf8',
+      wickDownColor: '#f87171',
     })
 
     const volumeSeries = chart.addHistogramSeries({
@@ -114,7 +114,7 @@ if (!candleSeriesRef.current || !volumeSeriesRef.current || !candles.length) ret
     const volumeData = candles.map(c => ({
       time: c.time as Time,
       value: c.volume,
-      color: c.close >= c.open ? 'rgba(0,200,150,0.3)' : 'rgba(255,69,96,0.3)',
+      color: c.close >= c.open ? 'rgba(56,189,248,0.3)' : 'rgba(248,113,113,0.3)',
     }))
 
     candleSeriesRef.current.setData(candleData)
@@ -128,7 +128,7 @@ if (!candleSeriesRef.current || !volumeSeriesRef.current || !candles.length) ret
       markers.push({
         time: entryTime,
         position: signal.direction === 'LONG' ? 'belowBar' : 'aboveBar',
-        color: signal.direction === 'LONG' ? '#00C896' : '#FF4560',
+        color: signal.direction === 'LONG' ? '#38bdf8' : '#f87171',
         shape: signal.direction === 'LONG' ? 'arrowUp' : 'arrowDown',
         text: `${signal.direction} @ ${signal.entry_price.toFixed(2)}`,
         size: 2,
@@ -146,7 +146,7 @@ if (!candleSeriesRef.current || !volumeSeriesRef.current || !candles.length) ret
     // Entry line
     const entryLine = candleSeriesRef.current.createPriceLine({
       price: signal.entry_price,
-      color: '#00C896',
+      color: '#a78bfa',
       lineWidth: 1,
       lineStyle: LineStyle.Dashed,
       axisLabelVisible: true,
@@ -166,7 +166,7 @@ if (!candleSeriesRef.current || !volumeSeriesRef.current || !candles.length) ret
     // TP1 line
     const tp1Line = candleSeriesRef.current.createPriceLine({
       price: signal.take_profit_1,
-      color: '#00C896',
+      color: '#38bdf8',
       lineWidth: 1,
       lineStyle: LineStyle.Dashed,
       axisLabelVisible: true,

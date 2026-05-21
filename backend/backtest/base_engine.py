@@ -237,7 +237,9 @@ class BaseBacktestEngine(ABC):
         trade.pnl_points = round(pnl_points, 4)
         trade.pnl_usd    = round(pnl_points * trade.contracts * point_value, 2)
 
-        risk_points = abs(trade.entry_price - trade.stop_loss)
+        # Always use the INITIAL stop loss for RR — the current SL may have moved to BE/trail
+        initial_sl = trade.initial_stop_loss if trade.initial_stop_loss is not None else trade.stop_loss
+        risk_points = abs(trade.entry_price - initial_sl)
         if risk_points > 0:
             trade.achieved_rr = round(pnl_points / risk_points, 2)
 

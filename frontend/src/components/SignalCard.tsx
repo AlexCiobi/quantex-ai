@@ -1,16 +1,13 @@
-import { useState } from 'react'
 import {
   TrendingUp, TrendingDown, Target, Shield, Zap,
-  CheckCircle, XCircle, AlertTriangle, Clock, Send
+  CheckCircle, XCircle, AlertTriangle, Clock,
 } from 'lucide-react'
 import clsx from 'clsx'
 import type { TradeSignal } from '../types'
 import { formatPrice, formatRR, formatUSD, formatDatetime } from '../utils/format'
-import { placeOrder } from '../utils/api'
 
 interface SignalCardProps {
   signal: TradeSignal
-  onOrderPlaced?: (orderId: number) => void
 }
 
 const DECISION_STYLES: Record<string, { text: string }> = {
@@ -23,7 +20,7 @@ const DECISION_STYLES: Record<string, { text: string }> = {
 
 function ConfluenceBar({ score }: { score: number }) {
   const pct = Math.min(100, Math.max(0, score * 10))
-  const color = pct >= 70 ? '#00C896' : pct >= 40 ? '#F59E0B' : '#FF4560'
+  const color = pct >= 70 ? '#38bdf8' : pct >= 40 ? '#F59E0B' : '#f87171'
   return (
     <div className="w-full h-[3px] bg-surface-2 rounded-full overflow-hidden">
       <div
@@ -34,29 +31,9 @@ function ConfluenceBar({ score }: { score: number }) {
   )
 }
 
-export default function SignalCard({ signal, onOrderPlaced }: SignalCardProps) {
-  const [placing, setPlacing] = useState(false)
-  const [placed, setPlaced] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
+export default function SignalCard({ signal }: SignalCardProps) {
   const decision = signal.final_decision || 'WAIT'
   const style = DECISION_STYLES[decision] || DECISION_STYLES['WAIT']
-  const canEnter = decision === 'ENTER' || decision === 'ENTER WITH CAUTION'
-
-  const handlePlaceOrder = async () => {
-    if (!canEnter || placing || placed) return
-    setPlacing(true)
-    setError(null)
-    try {
-      const res = await placeOrder(signal.signal_id)
-      setPlaced(true)
-      onOrderPlaced?.(res.data.order_id)
-    } catch (e: any) {
-      setError(e.response?.data?.detail || 'Failed to place order')
-    } finally {
-      setPlacing(false)
-    }
-  }
 
   return (
     <div className="rounded-xl border border-border hover:border-border-hover p-4 transition-all duration-150 bg-surface">
@@ -150,34 +127,6 @@ export default function SignalCard({ signal, onOrderPlaced }: SignalCardProps) {
         <span className="font-mono">{formatDatetime(signal.signal_timestamp)}</span>
       </div>
 
-      {/* Place Order button */}
-      {canEnter && !placed && (
-        <button
-          onClick={handlePlaceOrder}
-          disabled={placing}
-          className={clsx(
-            'w-full py-2.5 rounded-lg font-semibold text-[12px] transition-all duration-150 relative overflow-hidden',
-            'bg-accent hover:bg-accent-hover text-bg',
-            placing && 'opacity-70 cursor-not-allowed'
-          )}
-        >
-          {placing ? 'Running...' : `SEND ORDER — ${signal.direction} ${signal.contracts.toFixed(1)} NQ`}
-          {placing && (
-            <div className="absolute bottom-0 left-0 h-[2px] bg-bg/30 animate-[shimmer_1.5s_ease-in-out_infinite]" style={{ width: '100%' }} />
-          )}
-        </button>
-      )}
-
-      {placed && (
-        <div className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-bull/[0.08] text-bull text-[12px] font-medium">
-          <CheckCircle size={14} />
-          Order Sent
-        </div>
-      )}
-
-      {error && (
-        <div className="mt-2 text-[11px] text-bear text-center">{error}</div>
-      )}
     </div>
   )
 }

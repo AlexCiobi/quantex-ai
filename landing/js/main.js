@@ -228,44 +228,6 @@ function initPageLoader(onComplete) {
   });
 }
 
-// ============ Custom Cursor ============
-function initCustomCursor() {
-  if (!window.matchMedia('(pointer: fine)').matches) return;
-  const cursor = document.getElementById('cursor');
-  const follower = document.getElementById('cursor-follower');
-  if (!cursor || !follower) return;
-
-  let cx = -100, cy = -100, fx = -100, fy = -100;
-
-  document.addEventListener('mousemove', (e) => {
-    cx = e.clientX;
-    cy = e.clientY;
-  });
-
-  function animate() {
-    fx += (cx - fx) * 0.15;
-    fy += (cy - fy) * 0.15;
-    cursor.style.left = cx + 'px';
-    cursor.style.top = cy + 'px';
-    follower.style.left = fx + 'px';
-    follower.style.top = fy + 'px';
-    requestAnimationFrame(animate);
-  }
-  animate();
-
-  const hoverTargets = document.querySelectorAll('a, button, .btn, input, textarea, select, [role="button"]');
-  hoverTargets.forEach(el => {
-    el.addEventListener('mouseenter', () => {
-      cursor.classList.add('hovering');
-      follower.classList.add('hovering');
-    });
-    el.addEventListener('mouseleave', () => {
-      cursor.classList.remove('hovering');
-      follower.classList.remove('hovering');
-    });
-  });
-}
-
 // ============ Mobile Menu ============
 function initMobileMenu() {
   const btn = document.querySelector('.mobile-menu-btn');
@@ -535,7 +497,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initTicker();
   initPricingToggle();
   initTyping();
-  initCustomCursor();
   initPageTransitions();
   initPageHeroEntrance();
 

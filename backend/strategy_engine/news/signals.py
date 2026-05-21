@@ -52,19 +52,22 @@ class NewsConfig:
 
     # ── News timing ──────────────────────────────────────────────────────────
     post_news_entry_candle:   int = 1   # first candle to check after reaction
-    post_news_window_candles: int = 36  # last candle to check (3h at 5m = 36 candles)
+    post_news_window_candles: int = 24  # last candle to check (2h at 5m = 24 candles; 3h window had too many stale entries)
 
     # ── Reaction strength ────────────────────────────────────────────────────
-    min_reaction_atr_mult: float = 0.3  # event body must be ≥ this × ATR (lowered: weekly jobless claims have smaller moves)
+    min_reaction_atr_mult: float = 0.1  # event body must be ≥ this × ATR (very lenient: jobless claims have small moves)
     atr_period: int = 14
 
     # ── Retest mode ─────────────────────────────────────────────────────────
-    require_retest: bool = False                # True = wait for level retest
-    retest_tolerance_atr_mult: float = 1.0     # tolerance around pre-news level
+    # Retest mode waits for price to pull back to the pre-news level before entering.
+    # This creates entries close to the event candle open (tight SL) instead of
+    # entering far away from the SL anchor (which produces wide risk and impossible TPs).
+    require_retest: bool = True                 # True = wait for level retest (better RR)
+    retest_tolerance_atr_mult: float = 2.0      # tolerance around pre-news level (2.0×ATR — allows near-momentum for strong reactions)
 
     # ── Risk management ──────────────────────────────────────────────────────
-    sl_buffer_atr_mult: float = 0.25            # extra buffer beyond event candle wick
-    min_confluence_score: float = 15.0  # lowered: weekly events often lack sentiment data → fall back to SENTIMENT_NEUTRAL
+    sl_buffer_atr_mult: float = 0.5             # extra buffer beyond event candle wick (was 0.25 — too tight for NQ noise)
+    min_confluence_score: float = 30.0  # MODERATE_REACTION+PRIME_SESSION (35) or STRONG_REACTION alone (30) qualifies
 
     # ── Session filter ───────────────────────────────────────────────────────
     # PRE_MARKET is included because NFP releases at 8:30 AM ET, which falls
@@ -74,8 +77,8 @@ class NewsConfig:
     )
 
     # ── Trade management (used by BaseBacktestEngine via getattr) ────────────
-    be_trigger_r:    float = 2.0   # TP1 at 1.5R fires before BE trigger at 2.0R
-    trail_trigger_r: float = 3.0
+    be_trigger_r:    float = 1.5   # move SL to BE when 1.5R in profit (was 2.0 — too late, lost protected profits)
+    trail_trigger_r: float = 2.5   # lock +1R profit when 2.5R in profit (was 3.0)
     point_value:     float = settings.NQ_POINT_VALUE
 
     # ── Event list (populated by backtest engine) ────────────────────────────
@@ -84,7 +87,7 @@ class NewsConfig:
     # ── Backtest window sizes ─────────────────────────────────────────────────
     ltf_lookback: int = 200
     htf_lookback: int = 60
-    max_trade_candles: int = 12  # force-close after N candles (was 4 — too short; trades timed out before TP)
+    max_trade_candles: int = 24  # force-close after 24 candles (2h) — was 12 which cut trades before TP
 
     # Signal gate system
     use_signal_gates: bool = True

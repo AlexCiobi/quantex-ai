@@ -38,6 +38,19 @@ class Settings(BaseSettings):
     # NewsAPI
     NEWS_API_KEY: str = ""
 
+    # Supabase (backend JWT verification + profile updates)
+    SUPABASE_URL: str = ""
+    SUPABASE_ANON_KEY: str = ""
+
+    # Stripe
+    STRIPE_SECRET_KEY: str = ""
+    STRIPE_WEBHOOK_SECRET: str = ""
+    STRIPE_PRICE_STARTER: str = ""
+    STRIPE_PRICE_PRO: str = ""
+    STRIPE_PRICE_ELITE: str = ""
+    STRIPE_PRICE_INSTITUTIONAL: str = ""
+    FRONTEND_URL: str = "http://localhost:5173"
+
     # Alpaca Markets (historical data for backtesting)
     ALPACA_API_KEY: str = ""
     ALPACA_API_SECRET: str = ""
@@ -66,12 +79,12 @@ class Settings(BaseSettings):
     NQ_TICK_SIZE: float = 0.25     # minimum price increment
 
     # SMC constants
-    SWING_LOOKBACK: int = 5        # candles left/right to confirm swing point
+    SWING_LOOKBACK: int = 3        # candles left/right to confirm swing point (was 5 — too strict for trending/volatile markets)
     EQUAL_LEVEL_THRESHOLD: float = 0.0005  # 0.05% for equal highs/lows
-    SL_BUFFER_PCT: float = 0.0008  # 0.08% buffer on stop loss (~20 pts on NQ) — was 0.15% (too wide), then 0.04% (too tight)
+    SL_BUFFER_PCT: float = 0.003   # 0.3% buffer on stop loss (~57 pts on NQ) — widened from 0.08% which was too tight and caused noise stop-outs
     SIGNAL_EXPIRY_PCT: float = 0.010  # 1.0% — signal expires if price moves past zone (~230 pts on NQ)
     MIN_SIGNAL_SCORE: float = 5.0  # Minimum quality score — requires at least FVG + one confluence
-    BE_TRIGGER_R: float = 1.5      # Move SL to breakeven after this many R's in profit (was 1.0)
+    BE_TRIGGER_R: float = 1.0      # Move SL to breakeven after 1R profit — protects more winners from turning into losses
 
     # Polling intervals (seconds)
     LTF_POLL_INTERVAL: int = 30

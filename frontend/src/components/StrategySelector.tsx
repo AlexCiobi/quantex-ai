@@ -29,10 +29,10 @@ const ALL_TAB: TabDef = {
 }
 
 const INACTIVE_STYLE: React.CSSProperties = {
-  background: '#1A1D24',
-  border: '1px solid rgba(255,255,255,0.2)',
-  borderRadius: '8px',
-  color: '#8B92A5',
+  background: 'rgba(13,8,33,0.6)',
+  border: '1px solid rgba(167,139,250,0.15)',
+  borderRadius: '20px',
+  color: '#c4b5fd',
   padding: '6px 16px',
   fontSize: '13px',
   fontWeight: 500,
@@ -41,14 +41,14 @@ const INACTIVE_STYLE: React.CSSProperties = {
   alignItems: 'center',
   gap: '6px',
   whiteSpace: 'nowrap',
-  transition: 'border-color 150ms ease, color 150ms ease',
+  transition: 'all 0.2s ease',
 }
 
 const ACTIVE_STYLE: React.CSSProperties = {
-  background: 'rgba(0,200,150,0.15)',
-  border: '1px solid #00C896',
-  borderRadius: '8px',
-  color: '#00C896',
+  background: 'rgba(167,139,250,0.2)',
+  border: '1px solid #a78bfa',
+  borderRadius: '20px',
+  color: '#f8fafc',
   padding: '6px 16px',
   fontSize: '13px',
   fontWeight: 600,
@@ -57,7 +57,8 @@ const ACTIVE_STYLE: React.CSSProperties = {
   alignItems: 'center',
   gap: '6px',
   whiteSpace: 'nowrap',
-  transition: 'border-color 150ms ease, color 150ms ease',
+  transition: 'all 0.2s ease',
+  boxShadow: '0 0 12px rgba(167,139,250,0.3)',
 }
 
 export default function StrategySelector({
@@ -101,11 +102,12 @@ export default function StrategySelector({
           >
             <span
               style={{
-                width: '5px',
-                height: '5px',
+                width: '6px',
+                height: '6px',
                 borderRadius: '50%',
                 flexShrink: 0,
-                backgroundColor: isActive ? '#00C896' : color,
+                backgroundColor: isActive ? '#a78bfa' : color,
+                filter: `drop-shadow(0 0 4px ${isActive ? '#a78bfa' : color})`,
               }}
             />
 
@@ -115,8 +117,8 @@ export default function StrategySelector({
               <span
                 style={
                   isActive
-                    ? { backgroundColor: 'rgba(0,200,150,0.15)', color: '#00C896', padding: '1px 5px', borderRadius: '4px', fontSize: '9px', fontWeight: 700, lineHeight: 1 }
-                    : { backgroundColor: '#1A1D24', color: '#4B5563', padding: '1px 5px', borderRadius: '4px', fontSize: '9px', fontWeight: 700, lineHeight: 1 }
+                    ? { backgroundColor: 'rgba(167,139,250,0.2)', color: '#a78bfa', padding: '1px 5px', borderRadius: '4px', fontSize: '9px', fontWeight: 700, lineHeight: 1 }
+                    : { backgroundColor: 'rgba(13,8,33,0.6)', color: '#6b7280', padding: '1px 5px', borderRadius: '4px', fontSize: '9px', fontWeight: 700, lineHeight: 1 }
                 }
               >
                 {badge}

@@ -11,7 +11,7 @@ export function useWebSocket() {
 
   const {
     setPrice, setSession, setSetupState, setActiveSignal,
-    setWsConnected, setIBKRStatus, setBacktestProgress, setBacktestResult, setBacktestRunning,
+    setWsConnected, setBacktestProgress, setBacktestResult, setBacktestRunning,
   } = useAppStore()
 
   const handleMessage = useCallback((msg: WSMessage) => {
@@ -22,7 +22,6 @@ export function useWebSocket() {
         if (data.last_price) setPrice(data.last_price, 0, 0, data.last_update || '')
         if (data.setup_state) setSetupState(data.setup_state)
         if (data.active_signal) setActiveSignal(data.active_signal as TradeSignal)
-        if (data.ibkr_status) setIBKRStatus(data.ibkr_status)
         break
 
       case 'PRICE_UPDATE':
@@ -50,10 +49,6 @@ export function useWebSocket() {
         if (data.state) setSetupState(data.state)
         break
 
-      case 'IBKR_STATUS':
-        setIBKRStatus(data)
-        break
-
       case 'BACKTEST_PROGRESS':
         setBacktestProgress(data.progress, data.message)
         break
@@ -68,7 +63,7 @@ export function useWebSocket() {
         setBacktestRunning(false)
         break
     }
-  }, [setPrice, setSession, setSetupState, setActiveSignal, setWsConnected, setIBKRStatus, setBacktestProgress, setBacktestResult, setBacktestRunning])
+  }, [setPrice, setSession, setSetupState, setActiveSignal, setWsConnected, setBacktestProgress, setBacktestResult, setBacktestRunning])
 
   const connect = useCallback(() => {
     if (wsRef.current?.readyState === WebSocket.OPEN) return

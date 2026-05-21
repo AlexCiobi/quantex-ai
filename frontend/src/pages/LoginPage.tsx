@@ -1,12 +1,7 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-
-const Q_LOGO = (
-  <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
-    <img src="/logo.png" alt="Quantex AI" style={{ width: '80px', height: '80px', objectFit: 'contain', borderRadius: '12px' }} />
-  </div>
-)
+import { createCheckoutSession } from '../services/paymentsService'
 
 const GOOGLE_SVG = (
   <svg width="18" height="18" viewBox="0 0 18 18">
@@ -34,21 +29,22 @@ const MICROSOFT_SVG = (
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
-  background: '#0F1115',
-  border: '1px solid rgba(255,255,255,0.1)',
+  background: 'rgba(4,2,15,0.7)',
+  border: '1px solid rgba(167,139,250,0.2)',
   borderRadius: '10px',
-  color: '#FFFFFF',
-  padding: '11px 14px',
+  color: '#f8fafc',
+  padding: '12px 14px',
   fontSize: '14px',
   outline: 'none',
   boxSizing: 'border-box',
+  transition: 'border-color 0.2s',
 }
 
 const oauthStyle: React.CSSProperties = {
-  background: '#1A1D24',
-  border: '1px solid rgba(255,255,255,0.12)',
+  background: 'rgba(13,8,33,0.6)',
+  border: '1px solid rgba(167,139,250,0.18)',
   borderRadius: '10px',
-  color: '#FFFFFF',
+  color: '#f8fafc',
   height: '44px',
   width: '100%',
   fontSize: '14px',
@@ -58,14 +54,23 @@ const oauthStyle: React.CSSProperties = {
   alignItems: 'center',
   justifyContent: 'center',
   gap: '10px',
+  transition: 'border-color 0.2s, background 0.2s',
 }
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+
+  // Support cross-origin landing page → app redirect: ?plan= always wins over stale localStorage
+  const planParam = searchParams.get('plan')
+  if (planParam) {
+    localStorage.setItem('pending_plan', planParam)
+  }
+  const pendingPlan = localStorage.getItem('pending_plan')
 
   const handleOAuth = async (provider: 'google' | 'apple' | 'azure') => {
     await supabase.auth.signInWithOAuth({
@@ -78,31 +83,81 @@ export default function LoginPage() {
     e.preventDefault()
     setError(null)
     setLoading(true)
-    const { error: err } = await supabase.auth.signInWithPassword({ email, password })
+
+    const { data, error: err } = await supabase.auth.signInWithPassword({ email, password })
+    if (err) { setLoading(false); setError(err.message); return }
+
+    // Session is guaranteed set at this point — check for pending Stripe plan now
+    const plan = localStorage.getItem('pending_plan')
+    console.log('[DEBUG] Login success, checking pending_plan:', plan)
+
+    if (plan) {
+      localStorage.removeItem('pending_plan')
+      console.log('[DEBUG] Calling createCheckoutSession with plan:', plan)
+      try {
+        await createCheckoutSession(plan)
+        console.log('[DEBUG] createCheckoutSession resolved (should not reach here — window.location.href should have fired)')
+      } catch (checkoutErr: any) {
+        console.error('[DEBUG] createCheckoutSession failed:', checkoutErr)
+        setLoading(false)
+        setError(`Signed in, but checkout failed: ${checkoutErr.message || 'Unknown error'}`)
+      }
+      return
+    }
+
     setLoading(false)
-    if (err) { setError(err.message); return }
-    navigate('/auth/callback')
+    navigate('/dashboard')
   }
 
   return (
     <div style={{
-      minHeight: '100vh', background: '#0A0B0E',
+      minHeight: '100vh',
+      background: '#08051a',
+      backgroundImage: `
+        radial-gradient(ellipse at 25% 20%, rgba(124,58,237,0.18) 0%, transparent 50%),
+        radial-gradient(ellipse at 75% 80%, rgba(236,72,153,0.12) 0%, transparent 50%)
+      `,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       padding: '24px',
-      backgroundImage: 'radial-gradient(ellipse at 30% 50%, rgba(0,200,150,0.04) 0%, transparent 60%)',
     }}>
       <div style={{
         width: '100%', maxWidth: '400px',
-        background: '#111318',
-        border: '1px solid rgba(255,255,255,0.08)',
-        borderRadius: '16px',
+        background: 'rgba(10,6,28,0.9)',
+        backdropFilter: 'blur(20px)',
+        border: '1px solid rgba(167,139,250,0.22)',
+        borderRadius: '20px',
         padding: '40px',
+        boxShadow: '0 0 0 1px rgba(236,72,153,0.06), 0 24px 64px rgba(0,0,0,0.6), 0 0 80px rgba(124,58,237,0.08)',
       }}>
-        {Q_LOGO}
-        <h1 style={{ fontSize: '22px', fontWeight: 700, color: '#FFFFFF', textAlign: 'center', margin: '0 0 8px' }}>
+        {/* Logo */}
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
+          <img
+            src="/quantex-logo-new.png"
+            alt="Quantex AI"
+            style={{ width: '76px', height: '76px', objectFit: 'contain' }}
+          />
+        </div>
+
+        {pendingPlan && (
+          <div style={{
+            background: 'rgba(167,139,250,0.1)',
+            border: '1px solid rgba(167,139,250,0.3)',
+            borderRadius: '10px',
+            padding: '10px 14px',
+            marginBottom: '20px',
+            fontSize: '13px',
+            color: '#c4b5fd',
+            textAlign: 'center',
+          }}>
+            Sign in to continue to checkout for the{' '}
+            <strong style={{ textTransform: 'capitalize' }}>{pendingPlan}</strong> plan
+          </div>
+        )}
+
+        <h1 style={{ fontSize: '22px', fontWeight: 700, color: '#f8fafc', textAlign: 'center', margin: '0 0 8px', letterSpacing: '-0.01em' }}>
           Welcome back
         </h1>
-        <p style={{ fontSize: '14px', color: '#8B92A5', textAlign: 'center', margin: '0 0 28px' }}>
+        <p style={{ fontSize: '14px', color: '#6b7280', textAlign: 'center', margin: '0 0 28px' }}>
           Sign in to your Quantex account
         </p>
 
@@ -117,8 +172,14 @@ export default function LoginPage() {
               key={provider}
               onClick={() => handleOAuth(provider)}
               style={oauthStyle}
-              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.3)'; (e.currentTarget as HTMLButtonElement).style.background = '#222530' }}
-              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.12)'; (e.currentTarget as HTMLButtonElement).style.background = '#1A1D24' }}
+              onMouseEnter={e => {
+                (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(167,139,250,0.4)'
+                ;(e.currentTarget as HTMLButtonElement).style.background = 'rgba(124,58,237,0.08)'
+              }}
+              onMouseLeave={e => {
+                (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(167,139,250,0.18)'
+                ;(e.currentTarget as HTMLButtonElement).style.background = 'rgba(13,8,33,0.6)'
+              }}
             >
               {icon} {label}
             </button>
@@ -127,9 +188,9 @@ export default function LoginPage() {
 
         {/* Divider */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
-          <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.07)' }} />
+          <div style={{ flex: 1, height: '1px', background: 'rgba(167,139,250,0.1)' }} />
           <span style={{ fontSize: '12px', color: '#4B5563' }}>or</span>
-          <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.07)' }} />
+          <div style={{ flex: 1, height: '1px', background: 'rgba(167,139,250,0.1)' }} />
         </div>
 
         {/* Email form */}
@@ -141,6 +202,8 @@ export default function LoginPage() {
             onChange={e => setEmail(e.target.value)}
             required
             style={inputStyle}
+            onFocus={e => { (e.currentTarget as HTMLInputElement).style.borderColor = 'rgba(167,139,250,0.5)' }}
+            onBlur={e => { (e.currentTarget as HTMLInputElement).style.borderColor = 'rgba(167,139,250,0.2)' }}
           />
           <input
             type="password"
@@ -149,9 +212,14 @@ export default function LoginPage() {
             onChange={e => setPassword(e.target.value)}
             required
             style={inputStyle}
+            onFocus={e => { (e.currentTarget as HTMLInputElement).style.borderColor = 'rgba(167,139,250,0.5)' }}
+            onBlur={e => { (e.currentTarget as HTMLInputElement).style.borderColor = 'rgba(167,139,250,0.2)' }}
           />
           {error && (
-            <div style={{ fontSize: '13px', color: '#FF4560', padding: '10px 14px', background: 'rgba(255,69,96,0.08)', border: '1px solid rgba(255,69,96,0.2)', borderRadius: '8px' }}>
+            <div style={{
+              fontSize: '13px', color: '#f87171', padding: '10px 14px',
+              background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.2)', borderRadius: '8px',
+            }}>
               {error}
             </div>
           )}
@@ -159,20 +227,30 @@ export default function LoginPage() {
             type="submit"
             disabled={loading}
             style={{
-              background: '#00C896', color: '#0A0B0E', fontWeight: 700,
-              width: '100%', height: '44px', borderRadius: '10px',
-              fontSize: '14px', cursor: loading ? 'not-allowed' : 'pointer',
-              border: 'none', opacity: loading ? 0.7 : 1,
+              background: loading
+                ? 'rgba(167,139,250,0.35)'
+                : 'linear-gradient(135deg, #a78bfa 0%, #ec4899 100%)',
+              color: '#fff',
+              fontWeight: 700,
+              width: '100%',
+              height: '46px',
+              borderRadius: '10px',
+              fontSize: '14px',
+              cursor: loading ? 'not-allowed' : 'pointer',
+              border: 'none',
               marginTop: '4px',
+              letterSpacing: '0.01em',
+              boxShadow: loading ? 'none' : '0 0 24px rgba(167,139,250,0.35), 0 0 8px rgba(236,72,153,0.2)',
+              transition: 'box-shadow 0.2s, opacity 0.2s',
             }}
           >
             {loading ? 'Signing in…' : 'Sign in with Email'}
           </button>
         </form>
 
-        <p style={{ textAlign: 'center', fontSize: '13px', color: '#8B92A5', marginTop: '24px', marginBottom: 0 }}>
+        <p style={{ textAlign: 'center', fontSize: '13px', color: '#6b7280', marginTop: '24px', marginBottom: 0 }}>
           Don't have an account?{' '}
-          <Link to="/signup" style={{ color: '#00C896', textDecoration: 'none', fontWeight: 500 }}>
+          <Link to="/signup" style={{ color: '#c4b5fd', textDecoration: 'none', fontWeight: 600 }}>
             Sign up →
           </Link>
         </p>

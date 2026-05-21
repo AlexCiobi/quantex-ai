@@ -44,6 +44,8 @@ from db.backtest_repository import BacktestRunRepository
 from db.signal_repository import SignalRepository
 from smc_engine.sessions import get_session
 from backtest.router import router as backtest_v2_router
+from routers.live_analysis import router as live_router
+from routers.payments import router as payments_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -113,6 +115,8 @@ app.add_middleware(
 )
 
 app.include_router(backtest_v2_router)
+app.include_router(live_router, prefix="/live", tags=["live"])
+app.include_router(payments_router, prefix="/payments", tags=["payments"])
 
 
 # ── WebSocket broadcast ────────────────────────────────────────────────────────
@@ -440,10 +444,10 @@ class BacktestRequest(BaseModel):
     date_from: Optional[str] = None
     date_to: Optional[str] = None
     account_size: float = 100000
-    risk_pct: float = 1.0
+    risk_pct: float = 1.5
     min_rr: float = 2.0
-    min_confluences: int = 1
-    session_filter: List[str] = ["LONDON", "NY_OPEN", "NY_PM"]
+    min_confluences: int = 2
+    session_filter: List[str] = ["LONDON", "NY_OPEN"]
 
 
 @app.post("/api/backtest/run")
@@ -773,13 +777,13 @@ class NewsBacktestRequest(BaseModel):
     date_from: Optional[str] = None
     date_to:   Optional[str] = None
     account_size: float = 100_000.0
-    risk_pct:     float = 1.0
-    min_rr:       float = 1.5
-    min_confluence_score:   float = 15.0
-    min_reaction_atr_mult:  float = 0.3
-    require_retest:         bool  = False
+    risk_pct:     float = 1.5
+    min_rr:       float = 2.0
+    min_confluence_score:   float = 30.0
+    min_reaction_atr_mult:  float = 0.1
+    require_retest:         bool  = True
     post_news_entry_candle:   int = 1
-    post_news_window_candles: int = 36
+    post_news_window_candles: int = 24
     use_builtin_nfp_events:   bool = True
     session_filter: List[str] = ["NY_OPEN", "LONDON", "NY_PM", "PRE_MARKET"]
 

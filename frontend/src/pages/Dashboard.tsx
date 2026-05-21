@@ -3,7 +3,8 @@
  */
 
 import { useEffect, useState, useRef } from 'react'
-import { Play, Square, TrendingUp, TrendingDown, Minus, Zap } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { Play, Square, TrendingUp, TrendingDown, Minus, Zap, X } from 'lucide-react'
 import clsx from 'clsx'
 import StrategySelector from '../components/StrategySelector'
 import SignalCard from '../components/SignalCard'
@@ -22,15 +23,26 @@ function MetricCard({
   label, value, sub, positive,
 }: { label: string; value: string; sub?: string; positive?: boolean }) {
   return (
-    <div className="bg-surface rounded-xl border border-border hover:border-border-hover p-3 md:p-4 flex flex-col gap-1 min-w-0 transition-all duration-150">
-      <div className="text-[10px] md:text-[11px] text-text-muted uppercase tracking-[0.1em]">{label}</div>
+    <div
+      className="rounded-xl p-3 md:p-4 flex flex-col gap-1 min-w-0 transition-all duration-200 cursor-default"
+      style={{ background: 'rgba(13,8,33,0.75)', backdropFilter: 'blur(8px)', border: '1px solid rgba(167,139,250,0.12)', boxShadow: '0 4px 24px rgba(0,0,0,0.3)' }}
+      onMouseEnter={e => {
+        (e.currentTarget as HTMLElement).style.borderColor = 'rgba(167,139,250,0.3)'
+        ;(e.currentTarget as HTMLElement).style.boxShadow = '0 0 16px rgba(167,139,250,0.1), 0 4px 24px rgba(0,0,0,0.3)'
+      }}
+      onMouseLeave={e => {
+        (e.currentTarget as HTMLElement).style.borderColor = 'rgba(167,139,250,0.12)'
+        ;(e.currentTarget as HTMLElement).style.boxShadow = '0 4px 24px rgba(0,0,0,0.3)'
+      }}
+    >
+      <div className="text-[10px] md:text-[11px] uppercase tracking-[0.1em]" style={{ color: '#6b7280' }}>{label}</div>
       <div className={clsx(
         'font-bold font-mono leading-tight text-[20px] md:text-metric',
         positive === true ? 'text-bull' : positive === false ? 'text-bear' : 'text-text-primary',
       )}>
         {value}
       </div>
-      {sub && <div className="text-[10px] text-text-muted">{sub}</div>}
+      {sub && <div className="text-[10px]" style={{ color: '#6b7280' }}>{sub}</div>}
     </div>
   )
 }
@@ -67,8 +79,8 @@ function MarketBiasPanel({ signals }: { signals: StoredSignal[] }) {
   })
 
   return (
-    <div className="bg-surface rounded-xl border border-border p-3">
-      <div className="text-[10px] text-text-muted uppercase tracking-[0.1em] font-medium mb-2.5">Market Bias</div>
+    <div className="rounded-xl p-3" style={{ background: 'rgba(13,8,33,0.75)', backdropFilter: 'blur(8px)', border: '1px solid rgba(167,139,250,0.12)', boxShadow: '0 4px 24px rgba(0,0,0,0.3)' }}>
+      <div className="text-[10px] uppercase tracking-[0.1em] font-medium mb-2.5" style={{ color: '#6b7280' }}>Market Bias</div>
       <div className="space-y-2">
         {ASSETS.map(asset => (
           <div key={asset} className="flex items-center justify-between">
@@ -107,7 +119,18 @@ function StoredSignalCard({ signal }: { signal: StoredSignal }) {
     : null
 
   return (
-    <div className="bg-surface rounded-xl border border-border hover:border-border-hover p-3 transition-all duration-150">
+    <div
+      className="rounded-xl p-3 transition-all duration-200"
+      style={{ background: 'rgba(13,8,33,0.75)', backdropFilter: 'blur(8px)', border: '1px solid rgba(167,139,250,0.12)', boxShadow: '0 4px 24px rgba(0,0,0,0.3)' }}
+      onMouseEnter={e => {
+        (e.currentTarget as HTMLElement).style.borderColor = 'rgba(167,139,250,0.3)'
+        ;(e.currentTarget as HTMLElement).style.boxShadow = '0 0 16px rgba(167,139,250,0.1), 0 4px 24px rgba(0,0,0,0.3)'
+      }}
+      onMouseLeave={e => {
+        (e.currentTarget as HTMLElement).style.borderColor = 'rgba(167,139,250,0.12)'
+        ;(e.currentTarget as HTMLElement).style.boxShadow = '0 4px 24px rgba(0,0,0,0.3)'
+      }}
+    >
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           {meta && (
@@ -197,6 +220,8 @@ function NewsTicker() {
 
 export default function Dashboard() {
   const { activeSignal, selectedStrategy, currentPrice, priceChange, priceChangePct } = useAppStore()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [showPaymentBanner, setShowPaymentBanner] = useState(searchParams.get('payment') === 'success')
   const [liveRunning, setLiveRunning] = useState(false)
   const [signals, setSignals] = useState<StoredSignal[]>([])
   const [loadingSignals, setLoadingSignals] = useState(true)
@@ -221,6 +246,15 @@ export default function Dashboard() {
     const id = setInterval(() => fetchSignals(selectedStrategy), 30000)
     return () => clearInterval(id)
   }, [selectedStrategy])
+
+  useEffect(() => {
+    if (showPaymentBanner) {
+      // Remove ?payment=success from URL without triggering a navigation
+      const next = new URLSearchParams(searchParams)
+      next.delete('payment')
+      setSearchParams(next, { replace: true })
+    }
+  }, [])  // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleLive = async () => {
     if (liveRunning) {
@@ -252,22 +286,41 @@ export default function Dashboard() {
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
+      {/* Payment success banner */}
+      {showPaymentBanner && (
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          background: 'rgba(167,139,250,0.12)',
+          borderBottom: '1px solid rgba(167,139,250,0.3)',
+          padding: '10px 20px',
+          flexShrink: 0,
+        }}>
+          <span style={{ fontSize: '13px', fontWeight: 500, color: '#c4b5fd' }}>
+            Your subscription is now active. Welcome to Quantex AI.
+          </span>
+          <button
+            onClick={() => setShowPaymentBanner(false)}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6b7280', padding: '2px' }}
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
       {/* Top controls bar */}
-      <div className="shrink-0 bg-surface border-b border-border px-3 md:px-4 py-2 flex items-center gap-2 md:gap-3 overflow-x-auto">
+      <div className="shrink-0 px-3 md:px-4 py-2 flex items-center gap-2 md:gap-3 overflow-x-auto" style={{ background: 'rgba(13,8,33,0.85)', borderBottom: '1px solid rgba(167,139,250,0.1)' }}>
         <button
           onClick={toggleLive}
-          className={clsx(
-            'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all duration-150 shrink-0',
-            liveRunning
-              ? 'bg-bear/[0.08] text-bear border border-bear/20'
-              : 'bg-accent text-bg hover:bg-accent-hover',
-          )}
+          style={liveRunning
+            ? { background: 'rgba(248,113,113,0.08)', color: '#f87171', border: '1px solid rgba(248,113,113,0.2)' }
+            : { background: 'linear-gradient(135deg, #a78bfa, #7c3aed)', color: '#fff', border: 'none', boxShadow: '0 0 12px rgba(167,139,250,0.35)' }
+          }
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all duration-150 shrink-0"
         >
           {liveRunning
             ? <><Square size={11} /> Stop</>
             : <><Play size={11} /> Start Live</>}
         </button>
-        {liveRunning && <span className="live-dot w-[6px] h-[6px] rounded-full bg-bull shrink-0" />}
+        {liveRunning && <span className="live-dot w-[6px] h-[6px] rounded-full shrink-0" style={{ backgroundColor: '#a78bfa' }} />}
         <StrategySelector showAll context="live" badges={badges} compact className="flex-1 min-w-0" />
       </div>
 
@@ -321,7 +374,7 @@ export default function Dashboard() {
         </div>
 
         {/* Right panel — full width below on mobile, fixed width on desktop */}
-        <div className="w-full lg:w-[260px] shrink-0 border-t lg:border-t-0 lg:border-l border-border flex flex-col gap-3 p-3 overflow-y-auto">
+        <div className="w-full lg:w-[260px] shrink-0 flex flex-col gap-3 p-3 overflow-y-auto" style={{ borderTop: '1px solid rgba(167,139,250,0.1)' }}>
           <MarketBiasPanel signals={signals} />
           <div className="flex-1 min-h-0">
             <NewsFeed />

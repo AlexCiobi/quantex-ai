@@ -28,7 +28,7 @@ import type { Strategy, BacktestRunSummary, BacktestResult } from '../types'
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const STRATEGY_DOT_COLOR: Record<string, string> = {
-  SMC: '#00C896',
+  SMC: '#a78bfa',
   CONTINUATION: '#3B82F6',
   BREAKOUT: '#F59E0B',
   SUPPLY_DEMAND: '#A855F7',
@@ -70,7 +70,7 @@ function makeBase(ltf = '5m'): BaseForm {
     date_from: daysAgo(DEFAULT_DAYS[ltf] ?? 28),
     date_to: new Date().toISOString().slice(0, 10),
     account_size: 100000,
-    risk_pct: 1.0,
+    risk_pct: 1.5,
     min_rr: 2.0,
   }
 }
@@ -78,15 +78,21 @@ function makeBase(ltf = '5m'): BaseForm {
 // ── Input helpers ─────────────────────────────────────────────────────────────
 
 const inputClass =
-  'w-full bg-surface-2 md:bg-transparent border border-border md:border-transparent rounded-lg px-3 py-2.5 md:py-2 text-[12px] font-mono text-text-primary ' +
-  'focus:border-accent focus:outline-none transition-all duration-150 ' +
-  'hover:border-border'
+  'w-full rounded-lg px-3 py-2.5 md:py-2 text-[12px] font-mono text-text-primary ' +
+  'focus:outline-none transition-all duration-150 ' +
+  'placeholder:text-text-muted'
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="text-[10px] text-text-muted uppercase tracking-[0.1em] mb-1.5 block">{label}</label>
-      {children}
+      <label className="text-[10px] uppercase tracking-[0.1em] mb-1.5 block" style={{ color: '#a78bfa' }}>{label}</label>
+      <div style={{ background: 'rgba(4,2,15,0.8)', border: '1px solid rgba(167,139,250,0.2)', borderRadius: '8px' }}
+        className="focus-within:ring-2 focus-within:ring-[rgba(167,139,250,0.15)] transition-all duration-150"
+        onFocusCapture={e => (e.currentTarget.style.borderColor = '#a78bfa')}
+        onBlurCapture={e => (e.currentTarget.style.borderColor = 'rgba(167,139,250,0.2)')}
+      >
+        {children}
+      </div>
       {hint && <div className="text-[9px] text-text-muted mt-0.5">{hint}</div>}
     </div>
   )
@@ -138,8 +144,8 @@ export default function Backtesting() {
   } = useAppStore()
 
   const [form, setForm] = useState<BaseForm>(makeBase())
-  const [smcMinConf, setSmcMinConf] = useState(1)
-  const [smcSessions, setSmcSessions] = useState(['LONDON', 'NY_OPEN', 'NY_PM'])
+  const [smcMinConf, setSmcMinConf] = useState(2)
+  const [smcSessions, setSmcSessions] = useState(['LONDON', 'NY_OPEN'])
 
   // Strategy to run — exclude 'ALL'
   const strategy: Strategy = (selectedStrategy === 'ALL' ? 'SMC' : selectedStrategy) as Strategy
@@ -294,7 +300,7 @@ export default function Backtesting() {
     <div className="flex flex-col h-full overflow-y-auto">
       <div className="p-3 md:p-4 space-y-3">
         {/* Strategy selector */}
-        <div className="bg-surface rounded-xl border border-border p-3">
+        <div className="glass-card p-3 fade-in">
           <StrategySelector context="backtest" showAll={false} compact className="" />
         </div>
 
@@ -303,14 +309,14 @@ export default function Backtesting() {
         <CsvUpload />
 
         {/* Config panel */}
-        <div className="bg-surface rounded-xl border border-border p-4">
+        <div className="glass-card p-4 fade-in fade-in-d1">
           <div
             className="flex items-center gap-2 mb-4 pl-3"
-            style={{ borderLeft: '3px solid #00C896' }}
+            style={{ borderLeft: '3px solid #a78bfa' }}
           >
             <span
-              className="w-[5px] h-[5px] rounded-full shrink-0"
-              style={{ backgroundColor: STRATEGY_DOT_COLOR[strategy] ?? '#00C896' }}
+              className="w-[6px] h-[6px] rounded-full shrink-0"
+              style={{ backgroundColor: STRATEGY_DOT_COLOR[strategy] ?? '#a78bfa', filter: `drop-shadow(0 0 4px ${STRATEGY_DOT_COLOR[strategy] ?? '#a78bfa'})` }}
             />
             <div className="text-[11px] font-bold text-text-primary uppercase tracking-[0.12em]">
               {meta.label} — Configuration
@@ -355,7 +361,10 @@ export default function Backtesting() {
             <div className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
               <Field label="Min Confluences">
                 <select value={smcMinConf} onChange={e => setSmcMinConf(+e.target.value)} className={inputClass}>
-                  {[1, 2, 3, 4].map(n => <option key={n} value={n}>{n}</option>)}
+                  <option value={1}>1 — FVG only</option>
+                  <option value={2}>2 — FVG + OB / HTF / BOS</option>
+                  <option value={3}>3 — FVG + BOS + 1 more</option>
+                  <option value={4}>4 — All: FVG+BOS+OB+HTF</option>
                 </select>
               </Field>
               <div className="col-span-3">
@@ -389,10 +398,10 @@ export default function Backtesting() {
                 disabled={days > maxDays}
                 style={
                   days > maxDays
-                    ? { background: '#1A1D24', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', color: '#6B7280', padding: '3px 10px', fontSize: '12px', cursor: 'not-allowed', opacity: 0.3, fontFamily: 'monospace' }
+                    ? { background: 'transparent', border: '1px solid rgba(167,139,250,0.2)', borderRadius: '6px', color: '#6b7280', padding: '3px 10px', fontSize: '12px', cursor: 'not-allowed', opacity: 0.3, fontFamily: 'monospace' }
                     : activePresetDays === days
-                      ? { background: 'rgba(0,200,150,0.12)', border: '1px solid #00C896', borderRadius: '6px', color: '#00C896', padding: '3px 10px', fontSize: '12px', cursor: 'pointer', fontFamily: 'monospace' }
-                      : { background: '#1A1D24', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', color: '#6B7280', padding: '3px 10px', fontSize: '12px', cursor: 'pointer', fontFamily: 'monospace' }
+                      ? { background: 'rgba(167,139,250,0.2)', border: '1px solid #a78bfa', borderRadius: '6px', color: '#f8fafc', padding: '3px 10px', fontSize: '12px', cursor: 'pointer', fontFamily: 'monospace' }
+                      : { background: 'transparent', border: '1px solid rgba(167,139,250,0.2)', borderRadius: '6px', color: '#c4b5fd', padding: '3px 10px', fontSize: '12px', cursor: 'pointer', fontFamily: 'monospace' }
                 }
               >
                 {label}
@@ -413,18 +422,18 @@ export default function Backtesting() {
               onClick={handleRun}
               disabled={backtestRunning}
               className={clsx(
-                'relative flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg font-semibold text-[12px] transition-all duration-150 overflow-hidden',
-                'bg-accent hover:bg-accent-hover text-bg',
-                backtestRunning && 'opacity-80 cursor-not-allowed',
-                !backtestRunning && 'active:scale-[0.98]',
+                'relative flex items-center justify-center gap-2 px-6 py-2.5 rounded-[10px] font-semibold text-[12px] transition-all duration-200 overflow-hidden text-white',
+                !backtestRunning && 'btn-glow-pulse hover:brightness-110 active:translate-y-0',
+                backtestRunning && 'opacity-70 cursor-not-allowed',
               )}
+              style={{ background: 'linear-gradient(135deg, #a78bfa, #7c3aed)', border: 'none', transform: backtestRunning ? undefined : undefined }}
             >
               {backtestRunning ? (
                 <>
                   Running...
                   <div
-                    className="absolute bottom-0 left-0 h-[2px] bg-bg/30 transition-all duration-300"
-                    style={{ width: `${backtestProgress}%` }}
+                    className="absolute bottom-0 left-0 h-[2px] transition-all duration-300"
+                    style={{ width: `${backtestProgress}%`, background: 'rgba(255,255,255,0.4)' }}
                   />
                 </>
               ) : (
@@ -438,8 +447,8 @@ export default function Backtesting() {
                   <span>{backtestMessage}</span>
                   <span>{Math.round(backtestProgress)}%</span>
                 </div>
-                <div className="w-full bg-surface-2 rounded-full h-[3px]">
-                  <div className="bg-accent h-[3px] rounded-full transition-all duration-300" style={{ width: `${backtestProgress}%` }} />
+                <div className="w-full rounded-full h-[3px]" style={{ background: 'rgba(167,139,250,0.15)' }}>
+                  <div className="h-[3px] rounded-full transition-all duration-300" style={{ width: `${backtestProgress}%`, background: 'linear-gradient(90deg, #7c3aed, #a78bfa)' }} />
                 </div>
               </div>
             )}
@@ -455,9 +464,9 @@ export default function Backtesting() {
 
         {/* Results */}
         {backtestResult && (
-          <div className="bg-surface rounded-xl border border-border overflow-hidden">
+          <div className="glass-card overflow-hidden fade-in fade-in-d2">
             {/* Tabs */}
-            <div className="flex border-b border-border">
+            <div className="flex" style={{ borderBottom: '1px solid rgba(167,139,250,0.15)' }}>
               {(['metrics', 'equity', 'trades'] as const).map(tab => (
                 <button
                   key={tab}
@@ -465,9 +474,13 @@ export default function Backtesting() {
                   className={clsx(
                     'px-5 py-2.5 text-[11px] font-medium capitalize transition-all duration-150',
                     activeTab === tab
-                      ? 'text-accent border-b-2 border-accent'
-                      : 'text-text-muted hover:text-text-secondary',
+                      ? 'border-b-2'
+                      : 'hover:text-text-secondary',
                   )}
+                  style={activeTab === tab
+                    ? { color: '#a78bfa', borderBottomColor: '#a78bfa' }
+                    : { color: '#6b7280' }
+                  }
                 >
                   {tab === 'equity' ? 'Equity Curve' : tab === 'trades' ? `Trades (${backtestResult.trades.length})` : 'Metrics'}
                 </button>
@@ -497,10 +510,13 @@ export default function Backtesting() {
         )}
 
         {/* DB History */}
-        <div className="bg-surface rounded-xl border border-border overflow-hidden">
+        <div className="glass-card overflow-hidden fade-in fade-in-d3">
           <button
             onClick={() => setHistoryOpen(o => !o)}
-            className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-[rgba(255,255,255,0.02)] transition-all duration-150"
+            className="w-full flex items-center justify-between px-4 py-2.5 transition-all duration-150"
+            style={{ background: 'transparent' }}
+            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(167,139,250,0.05)')}
+            onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
           >
             <div className="flex items-center gap-2">
               <Clock size={12} className="text-text-muted" />

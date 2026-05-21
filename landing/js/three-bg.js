@@ -9,13 +9,13 @@ function initHeroScene() {
 
   // ─── Scene setup ───
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x050810);
-  scene.fog = new THREE.FogExp2(0x050810, 0.0008);
+  scene.background = null;
+  scene.fog = null;
 
   const camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 2000);
   camera.position.set(0, 0, 8);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -117,7 +117,7 @@ function initHeroScene() {
   // ─── Central Icosahedron sphere ───
   const icoGeo = new THREE.IcosahedronGeometry(3, 4);
   const icoMat = new THREE.MeshBasicMaterial({
-    color: 0x0066ff,
+    color: 0xa78bfa,
     wireframe: true,
     transparent: true,
     opacity: 0.35,
@@ -128,7 +128,7 @@ function initHeroScene() {
   // Inner solid core for subtle depth
   const coreGeo = new THREE.IcosahedronGeometry(2.6, 3);
   const coreMat = new THREE.MeshBasicMaterial({
-    color: 0x0033aa,
+    color: 0x5b21b6,
     wireframe: true,
     transparent: true,
     opacity: 0.08,
@@ -139,7 +139,7 @@ function initHeroScene() {
   // Outer glow shell
   const glowGeo = new THREE.IcosahedronGeometry(3.5, 3);
   const glowMat = new THREE.MeshBasicMaterial({
-    color: 0x0066ff,
+    color: 0xf472b6,
     wireframe: true,
     transparent: true,
     opacity: 0.06,
@@ -150,7 +150,7 @@ function initHeroScene() {
   // ─── Orbital ring around sphere ───
   const ringGeo = new THREE.TorusGeometry(4.5, 0.015, 8, 128);
   const ringMat = new THREE.MeshBasicMaterial({
-    color: 0x0066ff,
+    color: 0xa78bfa,
     transparent: true,
     opacity: 0.2,
   });
@@ -161,7 +161,7 @@ function initHeroScene() {
   // Second ring
   const ring2 = new THREE.Mesh(
     new THREE.TorusGeometry(5.2, 0.01, 8, 128),
-    new THREE.MeshBasicMaterial({ color: 0x0044cc, transparent: true, opacity: 0.1 })
+    new THREE.MeshBasicMaterial({ color: 0x7c3aed, transparent: true, opacity: 0.1 })
   );
   ring2.rotation.x = Math.PI * 0.35;
   ring2.rotation.z = Math.PI * 0.2;
@@ -209,7 +209,7 @@ function initHeroScene() {
         float d = length(gl_PointCoord - 0.5);
         if (d > 0.5) discard;
         float glow = exp(-d * 5.0);
-        gl_FragColor = vec4(0.2, 0.5, 1.0, glow * vAlpha);
+        gl_FragColor = vec4(0.65, 0.55, 0.98, glow * vAlpha);
       }
     `,
     transparent: true,

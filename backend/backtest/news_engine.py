@@ -173,9 +173,10 @@ class NewsBacktestEngine(BaseBacktestEngine):
                 continue
 
             # ── Daily loss circuit breaker ────────────────────────────────────
-            if self._daily_loss_exceeded(all_trades, ts, self.config.account_size, max_daily_loss_pct=2.0):
+            _risk = getattr(self.config, "risk_pct", 1.0)
+            if self._daily_loss_exceeded(all_trades, ts, self.config.account_size, max_daily_loss_pct=_risk * 2.0):
                 continue
-            if self._weekly_loss_exceeded(all_trades, ts, self.config.account_size, max_weekly_loss_pct=3.0):
+            if self._weekly_loss_exceeded(all_trades, ts, self.config.account_size, max_weekly_loss_pct=_risk * 4.0):
                 continue
 
             # ── Zero-lookahead windows ────────────────────────────────────────

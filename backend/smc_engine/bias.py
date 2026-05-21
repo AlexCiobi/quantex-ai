@@ -134,8 +134,12 @@ def detect_bias(df: pd.DataFrame, lookback: int = LOOKBACK) -> BiasResult:
     swing_lows = find_swing_lows(df, lookback)
 
     if len(swing_highs) < 2 or len(swing_lows) < 2:
+        # Not enough swing structure — fall back to SMA direction so bias is never NEUTRAL
+        sma_period = min(20, len(df))
+        sma20 = float(df["close"].iloc[-sma_period:].mean())
+        sma_dir: BiasDirection = "BULLISH" if float(df["close"].iloc[-1]) > sma20 else "BEARISH"
         return BiasResult(
-            direction="NEUTRAL",
+            direction=sma_dir,
             last_swing_high=swing_highs[-1].price if swing_highs else None,
             last_swing_low=swing_lows[-1].price if swing_lows else None,
             last_swing_high_time=swing_highs[-1].timestamp if swing_highs else None,

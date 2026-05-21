@@ -11,10 +11,26 @@ interface MetricBoxProps {
 
 function MetricBox({ label, value, sub, color }: MetricBoxProps) {
   return (
-    <div className="bg-surface border border-border hover:border-border-hover transition-all duration-150 rounded-xl p-3 md:p-4">
-      <div className="text-[10px] md:text-[11px] text-text-muted uppercase tracking-[0.1em] mb-1.5 md:mb-2">{label}</div>
+    <div
+      className="rounded-xl p-3 md:p-4 transition-all duration-200 cursor-default"
+      style={{
+        background: 'rgba(13,8,33,0.75)',
+        backdropFilter: 'blur(8px)',
+        border: '1px solid rgba(167,139,250,0.12)',
+        boxShadow: '0 4px 24px rgba(0,0,0,0.3)',
+      }}
+      onMouseEnter={e => {
+        (e.currentTarget as HTMLElement).style.borderColor = 'rgba(167,139,250,0.3)'
+        ;(e.currentTarget as HTMLElement).style.boxShadow = '0 0 16px rgba(167,139,250,0.1), 0 4px 24px rgba(0,0,0,0.3)'
+      }}
+      onMouseLeave={e => {
+        (e.currentTarget as HTMLElement).style.borderColor = 'rgba(167,139,250,0.12)'
+        ;(e.currentTarget as HTMLElement).style.boxShadow = '0 4px 24px rgba(0,0,0,0.3)'
+      }}
+    >
+      <div className="text-[10px] md:text-[11px] uppercase tracking-[0.08em] mb-1.5 md:mb-2" style={{ color: '#6b7280' }}>{label}</div>
       <div className={clsx('font-mono font-bold leading-none text-[20px] md:text-metric', color || 'text-text-primary')}>{value}</div>
-      {sub && <div className="text-[10px] md:text-[11px] text-text-muted mt-1 md:mt-1.5">{sub}</div>}
+      {sub && <div className="text-[10px] md:text-[11px] mt-1 md:mt-1.5" style={{ color: '#6b7280' }}>{sub}</div>}
     </div>
   )
 }
@@ -62,8 +78,8 @@ export default function BacktestDashboard({ metrics }: BacktestDashboardProps) {
 
       <MetricBox label="Gross Profit" value={`+${formatUSD(metrics.gross_profit_usd)}`} color="text-bull" />
       <MetricBox label="Gross Loss" value={`-${formatUSD(metrics.gross_loss_usd)}`} color="text-bear" />
-      <MetricBox label="Best Session" value={metrics.best_session || '—'} color="text-accent" />
-      <MetricBox label="Best Day" value={metrics.best_day_of_week || '—'} color="text-accent" />
+      <MetricBox label="Best Session" value={metrics.best_session || '—'} color="text-text-secondary" />
+      <MetricBox label="Best Day" value={metrics.best_day_of_week || '—'} color="text-text-secondary" />
     </div>
     </div>
   )

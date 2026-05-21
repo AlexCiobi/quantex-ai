@@ -47,7 +47,7 @@ export const STRATEGY_META: Record<Strategy, {
   CONTINUATION:  { label: 'Continuation', shortLabel: 'Cont.',  color: '#3B6D11', activeColor: '#4ade80' },
   BREAKOUT:      { label: 'Breakout',     shortLabel: 'Break.', color: '#854F0B', activeColor: '#fbbf24' },
   SUPPLY_DEMAND: { label: 'S&D Zones',    shortLabel: 'S&D',    color: '#534AB7', activeColor: '#a78bfa' },
-  NEWS:          { label: 'News',         shortLabel: 'News',   color: '#0F6E56', activeColor: '#34d399' },
+  NEWS:          { label: 'News',         shortLabel: 'News',   color: '#0e5a7a', activeColor: '#38bdf8' },
 }
 
 export const ALL_STRATEGIES: Strategy[] = ['SMC', 'CONTINUATION', 'BREAKOUT', 'SUPPLY_DEMAND', 'NEWS']
@@ -155,7 +155,6 @@ export interface TradeSignal {
   final_decision?: FinalDecision
   expired: boolean
   expiry_reason?: string
-  ibkr_order_id?: number
 }
 
 /** Signal stored in PostgreSQL — from live or backtest runs. */
@@ -272,44 +271,6 @@ export interface BacktestRunFull extends BacktestRunSummary {
   max_drawdown_usd: number | null
 }
 
-// ── IBKR ──────────────────────────────────────────────────────────────────────
-
-export interface IBKRStatus {
-  connected: boolean
-  paper_mode: boolean
-  account?: string
-  host: string
-  port: number
-}
-
-export interface IBKRPosition {
-  symbol: string
-  quantity: number
-  avg_cost: number
-  direction: string
-  unrealized_pnl_usd?: number
-  realized_pnl_usd?: number
-  market_price?: number
-  market_value?: number
-}
-
-// ── Broker (abstract) ─────────────────────────────────────────────────────────
-
-export interface BrokerCardInfo {
-  id: string
-  name: string
-  type: 'IBKR' | 'MT5' | 'TRADOVATE' | 'BINANCE' | 'ALPACA'
-  connected: boolean
-  paper_mode: boolean
-  balance?: number
-  equity?: number
-  margin_used?: number
-  free_margin?: number
-  currency?: string
-  positions_count?: number
-  today_pnl?: number
-  last_ping?: string
-}
 
 // ── News ──────────────────────────────────────────────────────────────────────
 
@@ -332,6 +293,45 @@ export interface EconomicEvent {
   previous?: string
 }
 
+// ── Live Analysis (multi-strategy) ───────────────────────────────────────────
+
+/** Signal emitted by /live/ws/{client_id} — unified format for all 5 strategies. */
+export interface LiveSignal {
+  id: string
+  type: 'signal' | 'heartbeat' | 'connected' | 'error' | 'progress'
+  step?: string
+  strategy?: Strategy
+  symbol?: string
+  direction?: SignalDirection
+  entry_price?: number
+  stop_loss?: number
+  take_profit_1?: number
+  take_profit_2?: number
+  risk_reward?: number
+  timeframe?: string
+  timestamp: string
+  confidence?: number          // 0-1 (normalised)
+  session?: string
+  active_confluences?: string[]
+  // heartbeat / connected / error extras
+  strategies_checked?: string[]
+  client_id?: string
+  config?: Record<string, any>
+  message?: string
+}
+
+export interface LiveConfig {
+  symbol: string
+  timeframe: string
+  htf: string
+  enabled_strategies: Strategy[]
+  risk_pct: number
+  session_filter: string[]
+  min_rr: number
+  min_confidence: number
+  poll_interval: number
+}
+
 // ── WebSocket Events ──────────────────────────────────────────────────────────
 
 export type WSEventType =
@@ -342,7 +342,6 @@ export type WSEventType =
   | 'SIGNAL_EXPIRED'
   | 'ORDER_PLACED'
   | 'POSITION_CLOSED'
-  | 'IBKR_STATUS'
   | 'BACKTEST_PROGRESS'
   | 'BACKTEST_COMPLETE'
   | 'BACKTEST_ERROR'
