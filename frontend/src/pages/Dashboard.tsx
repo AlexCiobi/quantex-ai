@@ -2,20 +2,144 @@
  * Page 1 — Main Dashboard (/)
  */
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Play, Square, TrendingUp, TrendingDown, Minus, Zap, X } from 'lucide-react'
+import { Play, Square, TrendingUp, TrendingDown, Minus, Zap, X, ChevronDown, ChevronUp } from 'lucide-react'
 import clsx from 'clsx'
 import StrategySelector from '../components/StrategySelector'
 import SignalCard from '../components/SignalCard'
 import NewsFeed from '../components/NewsFeed'
 import { useAppStore } from '../store/appStore'
 import {
-  startLiveAnalysis, stopLiveAnalysis, listSignalsFromDB,
+  listSignalsFromDB,
 } from '../utils/api'
-import { formatPrice, formatUSD, formatPct } from '../utils/format'
+import { formatPrice, formatUSD } from '../utils/format'
 import { STRATEGY_META, ALL_STRATEGIES } from '../types'
 import type { StoredSignal, Strategy, StrategyOrAll } from '../types'
+
+const PROD_API_URL = 'https://quantexai-api.onrender.com'
+const API_BASE = (import.meta.env.VITE_API_URL as string) || (import.meta.env.PROD ? PROD_API_URL : 'http://localhost:8000')
+const WS_BASE  = API_BASE.replace(/^http/, 'ws')
+
+// ── Analysis checklist ────────────────────────────────────────────────────
+
+const STEP_LABELS: Record<string, string> = {
+  fetching_candles:     'Fetching candle data',
+  preprocessing:        'Preprocessing data',
+  running_smc:          'Running SMC strategy',
+  running_continuation: 'Running Continuation strategy',
+  running_breakout:     'Running Breakout strategy',
+  running_supply_demand:'Running Supply & Demand strategy',
+  running_news:         'Running News & Sentiment strategy',
+  applying_filters:     'Applying quality filters',
+  checking_duplicates:  'Checking for duplicates',
+  complete:             'Analysis complete',
+}
+
+const ALL_STEPS = [
+  'fetching_candles', 'preprocessing',
+  'running_smc', 'running_continuation', 'running_breakout',
+  'running_supply_demand', 'running_news',
+  'applying_filters', 'checking_duplicates', 'complete',
+]
+
+function AnalysisChecklist({ completedSteps, cycleComplete, countdown }: {
+  completedSteps: Set<string>
+  cycleComplete: boolean
+  countdown: number | null
+}) {
+  if (cycleComplete) {
+    return (
+      <div style={{
+        background: 'rgba(34,197,94,0.06)', border: '1px solid rgba(34,197,94,0.2)',
+        borderRadius: '12px', padding: '12px 16px',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span style={{ color: '#22c55e', fontSize: '14px' }}>✓</span>
+          <span style={{ fontSize: '13px', color: '#86efac', fontWeight: 600 }}>Scan complete</span>
+        </div>
+        {countdown !== null && (
+          <span style={{ fontSize: '11px', color: '#6b7280', fontFamily: 'monospace' }}>
+            Next scan in {countdown}s
+          </span>
+        )}
+      </div>
+    )
+  }
+
+  if (completedSteps.size === 0) {
+    return (
+      <div style={{
+        background: 'rgba(167,139,250,0.05)', border: '1px solid rgba(167,139,250,0.15)',
+        borderRadius: '12px', padding: '16px',
+        display: 'flex', alignItems: 'center', gap: '10px',
+      }}>
+        <span style={{
+          width: '12px', height: '12px', flexShrink: 0,
+          border: '1.5px solid rgba(167,139,250,0.25)',
+          borderTop: '1.5px solid #a78bfa', borderRadius: '50%',
+          animation: 'spin 0.7s linear infinite', display: 'inline-block',
+        }} />
+        <span style={{ fontSize: '13px', color: '#c4b5fd' }}>Connecting to AI engine…</span>
+      </div>
+    )
+  }
+
+  const inProgressStep = ALL_STEPS.find(s => !completedSteps.has(s))
+
+  return (
+    <div style={{
+      background: 'rgba(13,8,33,0.6)', border: '1px solid rgba(167,139,250,0.15)',
+      borderRadius: '12px', padding: '14px 16px',
+    }}>
+      <div style={{
+        fontSize: '10px', color: '#6b7280', textTransform: 'uppercase',
+        letterSpacing: '0.1em', marginBottom: '10px', fontWeight: 600,
+      }}>
+        AI Analysis Progress
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        {ALL_STEPS.map(step => {
+          const isDone = completedSteps.has(step)
+          const isActive = step === inProgressStep
+          return (
+            <div key={step} style={{
+              display: 'flex', alignItems: 'center', gap: '10px',
+              padding: '5px 8px', borderRadius: '7px',
+              borderLeft: isActive ? '2px solid rgba(167,139,250,0.6)' : '2px solid transparent',
+              background: isActive ? 'rgba(124,58,237,0.08)' : 'transparent',
+              transition: 'all 0.2s ease',
+            }}>
+              {isDone ? (
+                <span style={{ color: '#22c55e', fontSize: '12px', width: '14px', flexShrink: 0 }}>✓</span>
+              ) : isActive ? (
+                <span style={{
+                  width: '11px', height: '11px', flexShrink: 0,
+                  border: '1.5px solid rgba(167,139,250,0.25)',
+                  borderTop: '1.5px solid #a78bfa', borderRadius: '50%',
+                  animation: 'spin 0.7s linear infinite', display: 'inline-block',
+                }} />
+              ) : (
+                <span style={{
+                  width: '11px', height: '11px', borderRadius: '50%',
+                  background: 'rgba(107,114,128,0.2)', flexShrink: 0, display: 'inline-block',
+                }} />
+              )}
+              <span style={{
+                fontSize: '12px',
+                color: isDone ? '#86efac' : isActive ? '#c4b5fd' : '#4b5563',
+                fontWeight: isActive ? 500 : 400,
+              }}>
+                {STEP_LABELS[step] ?? step}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
 // ── Metric card ───────────────────────────────────────────────────────────
 
@@ -219,14 +343,24 @@ function NewsTicker() {
 // ── Main component ────────────────────────────────────────────────────────
 
 export default function Dashboard() {
-  const { activeSignal, selectedStrategy, currentPrice, priceChange, priceChangePct } = useAppStore()
+  const { activeSignal, selectedStrategy } = useAppStore()
   const [searchParams, setSearchParams] = useSearchParams()
   const [showPaymentBanner, setShowPaymentBanner] = useState(searchParams.get('payment') === 'success')
   const [liveRunning, setLiveRunning] = useState(false)
   const [signals, setSignals] = useState<StoredSignal[]>([])
   const [loadingSignals, setLoadingSignals] = useState(true)
+  const [showRightPanel, setShowRightPanel] = useState(false)
 
-  const fetchSignals = async (strategy: StrategyOrAll) => {
+  // Progress tracking via WebSocket
+  const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set())
+  const [cycleComplete, setCycleComplete] = useState(false)
+  const [countdown, setCountdown] = useState<number | null>(null)
+  const wsRef = useRef<WebSocket | null>(null)
+  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const clientIdRef = useRef<string>(crypto.randomUUID())
+  const pollIntervalRef = useRef(60)
+
+  const fetchSignals = useCallback(async (strategy: StrategyOrAll) => {
     setLoadingSignals(true)
     try {
       const params: Record<string, any> = { limit: 50, source: 'live' }
@@ -238,32 +372,76 @@ export default function Dashboard() {
     } finally {
       setLoadingSignals(false)
     }
-  }
+  }, [])
 
-  useEffect(() => { fetchSignals(selectedStrategy) }, [selectedStrategy])
+  useEffect(() => { fetchSignals(selectedStrategy) }, [selectedStrategy, fetchSignals])
 
   useEffect(() => {
     const id = setInterval(() => fetchSignals(selectedStrategy), 30000)
     return () => clearInterval(id)
-  }, [selectedStrategy])
+  }, [selectedStrategy, fetchSignals])
 
   useEffect(() => {
     if (showPaymentBanner) {
-      // Remove ?payment=success from URL without triggering a navigation
       const next = new URLSearchParams(searchParams)
       next.delete('payment')
       setSearchParams(next, { replace: true })
     }
   }, [])  // eslint-disable-line react-hooks/exhaustive-deps
 
-  const toggleLive = async () => {
-    if (liveRunning) {
-      await stopLiveAnalysis()
-      setLiveRunning(false)
+  const handleProgress = useCallback((step: string) => {
+    if (step === 'fetching_candles') {
+      if (countdownRef.current) { clearInterval(countdownRef.current); countdownRef.current = null }
+      setCompletedSteps(new Set(['fetching_candles']))
+      setCycleComplete(false)
+      setCountdown(null)
+    } else if (step === 'complete') {
+      setCompletedSteps(prev => new Set([...prev, 'complete']))
+      setCycleComplete(true)
+      setCountdown(pollIntervalRef.current)
+      countdownRef.current = setInterval(() => {
+        setCountdown(prev => {
+          if (prev === null || prev <= 1) {
+            if (countdownRef.current) { clearInterval(countdownRef.current); countdownRef.current = null }
+            return null
+          }
+          return prev - 1
+        })
+      }, 1000)
+      // Refresh signals after scan completes
+      setTimeout(() => fetchSignals(selectedStrategy), 1500)
     } else {
-      await startLiveAnalysis()
-      setLiveRunning(true)
+      setCompletedSteps(prev => new Set([...prev, step]))
     }
+  }, [fetchSignals, selectedStrategy])
+
+  // WebSocket connection for progress + signals
+  useEffect(() => {
+    if (!liveRunning) {
+      wsRef.current?.close()
+      wsRef.current = null
+      setCompletedSteps(new Set())
+      setCycleComplete(false)
+      setCountdown(null)
+      if (countdownRef.current) { clearInterval(countdownRef.current); countdownRef.current = null }
+      return
+    }
+    const ws = new WebSocket(`${WS_BASE}/live/ws/${clientIdRef.current}`)
+    wsRef.current = ws
+    ws.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data)
+        if (msg.type === 'progress' && msg.step) handleProgress(msg.step)
+        else if (msg.type === 'signal') fetchSignals(selectedStrategy)
+      } catch {}
+    }
+    return () => { ws.close(); wsRef.current = null }
+  }, [liveRunning, handleProgress, fetchSignals, selectedStrategy])
+
+  useEffect(() => () => { if (countdownRef.current) clearInterval(countdownRef.current) }, [])
+
+  const toggleLive = () => {
+    setLiveRunning(r => !r)
   }
 
   const activeCount = signals.filter(s => s.status === 'active').length
@@ -292,62 +470,57 @@ export default function Dashboard() {
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           background: 'rgba(167,139,250,0.12)',
           borderBottom: '1px solid rgba(167,139,250,0.3)',
-          padding: '10px 20px',
-          flexShrink: 0,
+          padding: '10px 20px', flexShrink: 0,
         }}>
           <span style={{ fontSize: '13px', fontWeight: 500, color: '#c4b5fd' }}>
             Your subscription is now active. Welcome to Quantex AI.
           </span>
-          <button
-            onClick={() => setShowPaymentBanner(false)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6b7280', padding: '2px' }}
-          >
+          <button onClick={() => setShowPaymentBanner(false)}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6b7280', padding: '2px' }}>
             <X size={16} />
           </button>
         </div>
       )}
-      {/* Top controls bar */}
-      <div className="shrink-0 px-3 md:px-4 py-2 flex items-center gap-2 md:gap-3 overflow-x-auto" style={{ background: 'rgba(13,8,33,0.85)', borderBottom: '1px solid rgba(167,139,250,0.1)' }}>
-        <button
-          onClick={toggleLive}
-          style={liveRunning
-            ? { background: 'rgba(248,113,113,0.08)', color: '#f87171', border: '1px solid rgba(248,113,113,0.2)' }
-            : { background: 'linear-gradient(135deg, #a78bfa, #7c3aed)', color: '#fff', border: 'none', boxShadow: '0 0 12px rgba(167,139,250,0.35)' }
-          }
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all duration-150 shrink-0"
-        >
-          {liveRunning
-            ? <><Square size={11} /> Stop</>
-            : <><Play size={11} /> Start Live</>}
-        </button>
-        {liveRunning && <span className="live-dot w-[6px] h-[6px] rounded-full shrink-0" style={{ backgroundColor: '#a78bfa' }} />}
-        <StrategySelector showAll context="live" badges={badges} compact className="flex-1 min-w-0" />
+
+      {/* Top controls bar — 2-row on mobile */}
+      <div className="shrink-0 px-3 md:px-4 py-2 flex flex-col gap-2"
+        style={{ background: 'rgba(13,8,33,0.85)', borderBottom: '1px solid rgba(167,139,250,0.1)' }}>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggleLive}
+            style={liveRunning
+              ? { background: 'rgba(248,113,113,0.08)', color: '#f87171', border: '1px solid rgba(248,113,113,0.2)' }
+              : { background: 'linear-gradient(135deg, #a78bfa, #7c3aed)', color: '#fff', border: 'none', boxShadow: '0 0 12px rgba(167,139,250,0.35)' }
+            }
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150 shrink-0 active:scale-95"
+          >
+            {liveRunning ? <><Square size={13} /> Stop</> : <><Play size={13} /> Start Live Analysis</>}
+          </button>
+          {liveRunning && <span className="live-dot w-[7px] h-[7px] rounded-full shrink-0" style={{ backgroundColor: '#a78bfa' }} />}
+          {liveRunning && cycleComplete && countdown !== null && (
+            <span className="text-[11px] font-mono ml-1" style={{ color: '#6b7280' }}>Next scan {countdown}s</span>
+          )}
+        </div>
+        <StrategySelector showAll context="live" badges={badges} compact className="w-full" />
       </div>
 
-      {/* Metric cards — 2 cols mobile, 3 cols tablet, 5 cols desktop */}
+      {/* Metric cards — 2 cols mobile, 3 tablet, 5 desktop */}
       <div className="shrink-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 px-3 md:px-4 py-2">
         <MetricCard label="Active Signals" value={String(activeCount)} sub="today" />
-        <MetricCard
-          label="Win Rate (30d)"
-          value={`${winRate.toFixed(0)}%`}
-          sub={`${closedSignals.length} closed`}
-          positive={winRate >= 50}
-        />
-        <MetricCard
-          label="P&L Today"
+        <MetricCard label="Win Rate (30d)" value={`${winRate.toFixed(0)}%`}
+          sub={`${closedSignals.length} closed`} positive={winRate >= 50} />
+        <MetricCard label="P&L Today"
           value={todayPnl >= 0 ? `+${formatUSD(todayPnl)}` : formatUSD(todayPnl)}
-          positive={todayPnl > 0 ? true : todayPnl < 0 ? false : undefined}
-        />
-        <MetricCard
-          label="Total P&L"
+          positive={todayPnl > 0 ? true : todayPnl < 0 ? false : undefined} />
+        <MetricCard label="Total P&L"
           value={totalPnl >= 0 ? `+${formatUSD(totalPnl)}` : formatUSD(totalPnl)}
-          positive={totalPnl > 0 ? true : totalPnl < 0 ? false : undefined}
-        />
+          positive={totalPnl > 0 ? true : totalPnl < 0 ? false : undefined} />
         <MetricCard label="Trigger Rate" value={`${ratio}%`} sub={`${triggered}/${signals.length} triggered`} />
       </div>
 
-      {/* Body: signals feed + right panel — stacks on mobile */}
+      {/* Body */}
       <div className="flex-1 overflow-hidden flex flex-col lg:flex-row gap-0">
+        {/* Signals feed */}
         <div className="flex-1 overflow-y-auto px-3 md:px-4 pb-3 min-w-0">
           <div className="text-[10px] text-text-muted font-medium mb-2 flex items-center justify-between uppercase tracking-[0.1em]">
             <span>
@@ -357,11 +530,36 @@ export default function Dashboard() {
             {loadingSignals && <span className="text-[9px] text-text-muted normal-case tracking-normal">Refreshing…</span>}
           </div>
 
-          {!loadingSignals && signals.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-16 text-text-muted">
-              <Zap size={20} className="mb-2 opacity-20" />
-              <div className="text-[12px]">No live signals yet</div>
-              <div className="text-[11px] mt-1 text-text-muted">Start Live Analysis to generate signals</div>
+          {/* Checklist shown when scanning (even if there are signals) */}
+          {liveRunning && (
+            <div className="mb-3">
+              <AnalysisChecklist
+                completedSteps={completedSteps}
+                cycleComplete={cycleComplete}
+                countdown={countdown}
+              />
+            </div>
+          )}
+
+          {/* Empty state when not scanning */}
+          {!liveRunning && !loadingSignals && signals.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+              <div style={{
+                width: '56px', height: '56px', borderRadius: '16px',
+                background: 'rgba(167,139,250,0.08)', border: '1px solid rgba(167,139,250,0.15)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px',
+              }}>
+                <Zap size={24} style={{ color: '#7c3aed', opacity: 0.6 }} />
+              </div>
+              <div className="text-[14px] font-semibold text-text-primary mb-1">No live signals yet</div>
+              <div className="text-[12px] text-text-muted mb-4">Press "Start Live Analysis" to run the AI scanner</div>
+              <button
+                onClick={toggleLive}
+                style={{ background: 'linear-gradient(135deg, #a78bfa, #7c3aed)', color: '#fff', border: 'none', boxShadow: '0 0 16px rgba(167,139,250,0.3)' }}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[13px] font-semibold active:scale-95 transition-all"
+              >
+                <Play size={13} /> Start Live Analysis
+              </button>
             </div>
           )}
 
@@ -373,8 +571,21 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Right panel — full width below on mobile, fixed width on desktop */}
-        <div className="w-full lg:w-[260px] shrink-0 flex flex-col gap-3 p-3 overflow-y-auto" style={{ borderTop: '1px solid rgba(167,139,250,0.1)' }}>
+        {/* Right panel — collapsible on mobile, always visible on desktop */}
+        <div className="lg:hidden shrink-0 px-3 pb-1">
+          <button
+            onClick={() => setShowRightPanel(v => !v)}
+            className="w-full flex items-center justify-between py-2 text-[11px] uppercase tracking-[0.1em]"
+            style={{ color: '#6b7280', borderTop: '1px solid rgba(167,139,250,0.1)' }}
+          >
+            <span>Market Bias & News</span>
+            {showRightPanel ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          </button>
+        </div>
+        <div className={clsx(
+          'lg:flex w-full lg:w-[260px] shrink-0 flex-col gap-3 p-3 overflow-y-auto',
+          showRightPanel ? 'flex' : 'hidden',
+        )} style={{ borderTop: '1px solid rgba(167,139,250,0.1)' }}>
           <MarketBiasPanel signals={signals} />
           <div className="flex-1 min-h-0">
             <NewsFeed />
