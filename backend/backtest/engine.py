@@ -52,7 +52,7 @@ class BacktestConfig:
     session_filter: List[str] = field(default_factory=lambda: ["LONDON", "NY_OPEN"])
     htf_lookback: int = 60   # HTF candles for bias (60 trading days ≈ 3 months, more responsive)
     max_trade_candles: int = 96  # force-close after N candles — 96×5m=8h, doubled from 48 to give TP time to hit
-    trade_cooldown_hours: float = 4.0  # minimum hours between trades
+    trade_cooldown_hours: float = 8.0  # minimum hours between trades
     use_signal_gates: bool = False
 
 

@@ -156,38 +156,30 @@ def generate_signal(
         return None
 
     # ── 4. Count active confluences ───────────────────────────────────────────
-    # filter_confluences: hard structural confluences used for min_confluences gate
-    # P/D is a zone-quality check, not a structural confluence — excluded from filter count
     active_confluences = []
-    filter_confluences = []
     confluence_weights = []
 
     if fvg and fvg.status in ("OPEN", "MITIGATED"):
         active_confluences.append("FVG")
-        filter_confluences.append("FVG")
         confluence_weights.append(2.5)
 
     if order_block and order_block.status in ("INTACT", "TESTED"):
         active_confluences.append("ORDER_BLOCK")
-        filter_confluences.append("ORDER_BLOCK")
         confluence_weights.append(2.5)
 
     if premium_discount and premium_discount.is_active:
         active_confluences.append("PREMIUM_DISCOUNT")
-        # P/D is not counted toward min_confluences — it is present on nearly every valid setup
         confluence_weights.append(2.0)
 
     if htf_poi and htf_poi.is_active:
         active_confluences.append("HTF_POI")
-        filter_confluences.append("HTF_POI")
         confluence_weights.append(3.0)
 
     if bos is not None:
         active_confluences.append("BOS_CONFIRMED")
-        filter_confluences.append("BOS_CONFIRMED")
         confluence_weights.append(3.5)
 
-    if len(filter_confluences) < min_confluences:
+    if len(active_confluences) < min_confluences:
         return None
 
     # ── 5. Calculate entry price ──────────────────────────────────────────────
@@ -217,32 +209,22 @@ def generate_signal(
 
     if direction == "LONG":
         min_tp_price = entry_price + min_reward_pts
-        viable = sorted(
-            [l for l in liquidity_levels if l.side == "BSL" and l.status == "INTACT" and l.price >= min_tp_price],
-            key=lambda l: l.price,
-        )
-        if not viable:
-            return None  # no genuine liquidity target at required R:R — skip signal
-        tp1_level = viable[0]
-        take_profit_1 = tp1_level.price
-        # TP2: next BSL above TP1 (extension target)
-        tp2_candidates = [l for l in viable[1:] if l.price > take_profit_1]
-        tp2_price = tp2_candidates[0].price if tp2_candidates else None
+        viable = [l for l in liquidity_levels if l.side == "BSL" and l.status == "INTACT" and l.price >= min_tp_price]
+        tp1_level = min(viable, key=lambda l: l.price) if viable else None
+        tp2_price = htf_bias.get("daily", {}).get("last_swing_high") if isinstance(htf_bias.get("daily"), dict) else None
     else:
         min_tp_price = entry_price - min_reward_pts
-        viable = sorted(
-            [l for l in liquidity_levels if l.side == "SSL" and l.status == "INTACT" and l.price <= min_tp_price],
-            key=lambda l: l.price, reverse=True,
-        )
-        if not viable:
-            return None  # no genuine liquidity target at required R:R — skip signal
-        tp1_level = viable[0]
-        take_profit_1 = tp1_level.price
-        # TP2: next SSL below TP1 (extension target)
-        tp2_candidates = [l for l in viable[1:] if l.price < take_profit_1]
-        tp2_price = tp2_candidates[0].price if tp2_candidates else None
+        viable = [l for l in liquidity_levels if l.side == "SSL" and l.status == "INTACT" and l.price <= min_tp_price]
+        tp1_level = max(viable, key=lambda l: l.price) if viable else None
+        tp2_price = htf_bias.get("daily", {}).get("last_swing_low") if isinstance(htf_bias.get("daily"), dict) else None
 
-    take_profit_2 = float(tp2_price) if tp2_price is not None else None
+    # Use nearest real BSL/SSL if available, otherwise fall back to calculated min_rr distance
+    if tp1_level is not None:
+        take_profit_1 = tp1_level.price
+    else:
+        take_profit_1 = min_tp_price
+
+    take_profit_2 = tp2_price if isinstance(tp2_price, (int, float)) else None
 
     # ── 9. Calculate RR ───────────────────────────────────────────────────────
     if direction == "LONG":
@@ -275,8 +257,8 @@ def generate_signal(
     signal_quality_score = min(base_score, 10.0)
 
     # ── 12. Minimum quality gate ──────────────────────────────────────────────
-    # Score: FVG alone = 2.5, OB alone = 2.5, P/D = 2.0, HTF_POI = 3.0, BOS = 3.5
-    # HIGH session bonus +1.0. FVG+P/D in HIGH session = 5.5 → passes (5.0 threshold).
+    # Reject low-quality setups — require at least FVG+OB, FVG+HTF_POI, or
+    # FVG+P/D (score ≥ 4.5). This filters out FVG-only signals in weaker sessions.
     if signal_quality_score < settings.MIN_SIGNAL_SCORE:
         return None
 

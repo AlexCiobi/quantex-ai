@@ -84,7 +84,7 @@ class Settings(BaseSettings):
     SL_BUFFER_PCT: float = 0.003   # 0.3% buffer on stop loss (~57 pts on NQ) — widened from 0.08% which was too tight and caused noise stop-outs
     SIGNAL_EXPIRY_PCT: float = 0.010  # 1.0% — signal expires if price moves past zone (~230 pts on NQ)
     MIN_SIGNAL_SCORE: float = 5.0  # Minimum quality score — requires at least FVG + one confluence
-    BE_TRIGGER_R: float = 1.0      # Move SL to breakeven after 1R profit — protects more winners from turning into losses
+    BE_TRIGGER_R: float = 1.5      # Move SL to breakeven after 1.5R profit
 
     # Polling intervals (seconds)
     LTF_POLL_INTERVAL: int = 30
