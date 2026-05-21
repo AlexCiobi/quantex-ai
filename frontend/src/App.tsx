@@ -6,7 +6,6 @@ import {
 } from 'lucide-react'
 import clsx from 'clsx'
 import TopBar from './components/TopBar'
-import InstallPrompt from './components/InstallPrompt'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './contexts/AuthContext'
 import LandingPage from './pages/LandingPage'
@@ -169,7 +168,6 @@ export default function App() {
           {/* Protected app shell */}
           <Route path="/*" element={<AppInner />} />
         </Routes>
-        <InstallPrompt />
       </AuthProvider>
     </BrowserRouter>
   )

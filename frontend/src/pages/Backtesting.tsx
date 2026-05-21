@@ -40,7 +40,7 @@ const MAX_LOOKBACK: Record<string, number> = {
 }
 
 const DEFAULT_DAYS: Record<string, number> = {
-  '1m': 5, '5m': 28, '15m': 28, '1h': 180, '4h': 365, '1D': 730, '1W': 1460,
+  '1m': 5, '5m': 60, '15m': 60, '1h': 180, '4h': 365, '1D': 730, '1W': 1460,
 }
 
 function daysAgo(n: number) {
