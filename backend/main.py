@@ -578,7 +578,14 @@ async def _run_strategy_backtest_task(
         if ltf_df.empty:
             _backtest_tasks[run_id]["message"] = "Downloading LTF data from Yahoo Finance…"
             def _dl_ltf():
-                df = yf.download("NQ=F", start=date_from_str, end=date_to_str,
+                # yfinance 5m/15m data is only available for the last 59 calendar days
+                _start = date_from_str
+                if ltf_interval in ("5m", "15m", "1m"):
+                    from datetime import datetime as _dt, timedelta as _td
+                    _limit = (_dt.utcnow() - _td(days=59)).strftime("%Y-%m-%d")
+                    if _start < _limit:
+                        _start = _limit
+                df = yf.download("NQ=F", start=_start, end=date_to_str,
                                  interval=ltf_interval, progress=False, auto_adjust=True)
                 if df.empty:
                     raise ValueError("No LTF data returned from yfinance")

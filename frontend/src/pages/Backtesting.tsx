@@ -36,11 +36,11 @@ const STRATEGY_DOT_COLOR: Record<string, string> = {
 }
 
 const MAX_LOOKBACK: Record<string, number> = {
-  '1m': 7, '5m': 60, '15m': 60, '1h': 730, '4h': 730, '1D': 3650, '1W': 3650,
+  '1m': 7, '5m': 59, '15m': 59, '1h': 730, '4h': 730, '1D': 3650, '1W': 3650,
 }
 
 const DEFAULT_DAYS: Record<string, number> = {
-  '1m': 5, '5m': 60, '15m': 60, '1h': 180, '4h': 365, '1D': 730, '1W': 1460,
+  '1m': 5, '5m': 59, '15m': 59, '1h': 180, '4h': 365, '1D': 730, '1W': 1460,
 }
 
 function daysAgo(n: number) {
