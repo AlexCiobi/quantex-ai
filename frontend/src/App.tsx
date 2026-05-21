@@ -35,7 +35,7 @@ function AppInner() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-bg app-shell">
+    <div className="flex flex-col overflow-hidden bg-bg app-shell" style={{ height: '100dvh' }}>
       {/* Galaxy stars fixed background */}
       <div className="stars-layer" />
       {/* Tablet hamburger bar */}
